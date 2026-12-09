@@ -22,7 +22,7 @@ class Character(models.Model):
     backstory = models.TextField(blank = True, default = "")
     avatar = models.TextField(blank = True, default = "")
     strength = models.IntegerField(default = 10)
-    dexteruty = models.IntegerField(default = 10)
+    dexterity = models.IntegerField(default = 10)
     constitution = models.IntegerField(default = 10)
     wisdom = models.IntegerField(default = 10)
     charisma = models.IntegerField(default = 10)
