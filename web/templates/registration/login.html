@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <h2>Login de Usuario</h2>
+    <form method = "post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div style = "color: red;">
+        <p>Usuario o contraseña incorrectos. Inténtelo de nuevo.</p>
+        </div>
+        {% endif %}
+
+        <div>
+            <label for = "id_username">Nombre de usuario:</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+            <span style="color: red;">{{ form.username.errors|striptags }}</span>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for = "id_password">Contraseña:</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+            <span style="color: red;">{{ form.password.errors|striptags }}</span>
+            {% endif %}
+        </div>
+
+        <button type = "submit">Iniciar Sesión</button>
+    </form>
+    <a href="{% url 'registro' %}">¿No tienes cuenta? Regístrate aquí.</a>
+{% endblock %}

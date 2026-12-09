@@ -10,6 +10,8 @@
         <h1>Bienvenido a Roll & Post</h1>
         <nav>
             <ul>
+                <li><a href = "/posts/">Para ti</a></li>
+                <li><a href = "/characters/">Personajes</a></li>
                 {% if user.is_authenticated %}
                     <li>
                         <form action = "{% url 'logout' %}" method = "post">
