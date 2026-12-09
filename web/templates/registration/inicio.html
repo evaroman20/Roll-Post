@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset = "UTF-8">
+    <title>Roll & Post</title>
+    <link rel="stylesheet" href = "/static/css/main.css">
+</head>
+<body>
+    <header>
+        <h1>Bienvenido a Roll & Post</h1>
+        <nav>
+            <ul>
+                {% if user.is_authenticated %}
+                    <li>
+                        <form action = "{% url 'logout' %}" method = "post">
+                            {% csrf_token %}
+                            <button type = "submit">Cerrar sesión</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href = "{% url 'login' %}">Iniciar sesión</a></li>
+                    <li><a href = "{% url 'registro' %}">Registrarse</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% if user.is_authenticated %}
+            Hola, {{ user.username }}!
+        {% endif %}
+    </header>
+    <main>
+        {% block dinamic_content %}
+        {% endblock %}
+    </main>
+    <footer>
+        <p>&copy; 2026 Roll & Post. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>
