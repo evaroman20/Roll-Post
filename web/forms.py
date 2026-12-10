@@ -13,12 +13,12 @@ class CharacterForm(forms.ModelForm):
         fields = ["name", "race", "character_class", "level", "backstory", "avatar", "strength", "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
 
 class PostForm(forms.ModelForm):
+    image = forms.ImageField(required = False, label = "Imagen (opcional)")
     class Meta:
         model = Post
-        fields = ["content", "image", "character"]
+        fields = ["content", "character"]
         labels = {
             "content": "Tu mensaje para el tablón",
-            "image": "Imagen (opcional)",
             "character": "Personaje del gremio relacionado (opcional)",
         }
 
