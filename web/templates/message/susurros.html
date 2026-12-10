@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+
+    <h2>Susurros (Mensajes Privados)</h2>
+
+    <section>
+        <h3>Enviar un nuevo susurro</h3>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Enviar susurro</button>
+        </form>
+    </section>
+
+    <hr>
+
+    <section>
+        <h3>Historial de susurros</h3>
+        {& for messages in messages %}
+            <article>
+                <p>
+                    {% if messages.sender == user %}
+                        <strong>Tú</strong> → para <strong> {{ messages.receiver.username }} <br>
+                    {% else %}
+                        De <strong>{{ msg.sender.username }}</strong> → para <strong>ti</strong>
+                    {% endif % }
+                    <small>({{ messages.date|date:"d/m/Y H:i" }})</small>
+                </p>
+                <p>{{ messages.content }}</p>
+            </article>
+            <hr>
+        {% empty %}
+            <p>No has susurrado todavía. ¡Envía el primero!.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

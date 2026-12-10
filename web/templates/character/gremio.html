@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block dinamic_content %}
+    <h2>Gremio de Aventureros</h2>
+    <p>Explora las fichas creadas por la comunidad y llévalas a tus partidas.</p>
+
+    {% if user.is_authenticated %}
+        <p><a href="{% url 'crear_character' %}">+ Subir nuevo personaje al Gremio</a></p>
+    {% endif %}
+
+    <hr>
+
+    <section>
+        {% for char in characters %}
+            <article>
+                {% if char.avatar %}
+                    <img src="{{ char.avatar.url }}" alt="{{ char.name }}" style="max-width: 150px;">
+                {% endif %}
+
+                <h3>
+                    <a href="{% url 'detalle_character' char.id %}">{{ char.name }}</a>
+                    — Nivel {{ char.level }}
+                </h3>
+
+                <p>
+                    <strong>Rango:</strong>
+                    {% if char.level <= 4 %}
+                        Carne de Goblin
+                    {% elif char.level <= 9 %}
+                        Cazarratas de Taberna
+                    {% elif char.level <= 14 %}
+                        Azote de Mazmorras
+                    {% else %}
+                        Semidios del Crítico
+                    {% endif %}
+                </p>
+
+                <p><strong>Raza y Clase:</strong> {{ char.race }} · {{ char.Character_class }}</p>
+                <p><small>Creado por: {{ char.user.username }}</small></p>
+                <p><a href="{% url 'detalle_character' char.id %}">Ver ficha completa →</a></p>
+            </article>
+            <hr>
+        {% empty %}
+            <p>Aún no hay aventureros inscritos en el gremio. ¡Sé el primero en subir una ficha!</p>
+        {% endfor %}
+    </section>
+{% endblock %}

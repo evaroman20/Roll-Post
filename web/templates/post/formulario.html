@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <h2>Editar Crónicas</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type = "submit">Guardar</button>
+    </form>
+    <a href = "{% url 'tablon' %}">Cancelar</a>
+{% endblock %}

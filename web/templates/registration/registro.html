@@ -5,14 +5,14 @@
     <form method = "post">
         {% csrf_token %}
 
-            {% if form.username.errors %}
-            <div style = "color: red;"></div>
-            {{ form.non_field_errors }}
+        {% if form.username.errors %}
+            <div style = "color: red;">
+                {{ form.non_field_errors }}
             </div>
         {% endif %}
 
         {% for field in form %}
-        <div style = "margin-bottom: 12px;">
+            <div style = "margin-bottom: 12px;">
                 {{ field.label_tag}}<br>
                 {{ field }}
 

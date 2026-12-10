@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block dinamic_content %}
+    <p><a href="{% url 'gremio' %}">← Volver al Gremio de Aventureros</a></p>
+
+    <h2>{{ character.name }}</h2>
+    <p>
+        <strong>{{ character.race }} · {{ character.Character_class }}</strong> (Nivel {{ character.level }})
+        —
+        <em>
+            {% if character.level <= 4 %}
+                Carne de Goblin
+            {% elif character.level <= 9 %}
+                Cazarratas de Taberna
+            {% elif character.level <= 14 %}
+                Azote de Mazmorras
+            {% else %}
+                Semidios del Crítico
+            {% endif %}
+        </em>
+    </p>
+
+    {% if character.avatar %}
+        <img src="{{ character.avatar.url }}" alt="{{ character.name }}" style="max-width: 250px;">
+    {% endif %}
+
+    <h3>Características</h3>
+    <ul>
+        <li><strong>Fuerza (STR):</strong> {{ character.strength }}</li>
+        <li><strong>Destreza (DEX):</strong> {{ character.dexterity }}</li>
+        <li><strong>Constitución (CON):</strong> {{ character.constitution }}</li>
+        <li><strong>Inteligencia (INT):</strong> {{ character.intelligence }}</li>
+        <li><strong>Sabiduría (WIS):</strong> {{ character.wisdom }}</li>
+        <li><strong>Carisma (CHA):</strong> {{ character.charisma }}</li>
+    </ul>
+
+    <h3>Trasfondo e Historia</h3>
+    <p>{{ character.backstory|linebreaks }}</p>
+
+    <p><small>Ficha compartida por <strong>{{ character.user.username }}</strong></small></p>
+
+    {% if character.user == user %}
+        <p>
+            <a href="{% url 'editar_character' character.id %}">Editar ficha</a> |
+            <a href="{% url 'borrar_character' character.id %}">Eliminar ficha</a>
+        </p>
+    {% endif %}
+{% endblock %}

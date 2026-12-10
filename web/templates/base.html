@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,12 +8,16 @@
 </head>
 <body>
     <header>
-        <h1>Bienvenido a Roll & Post</h1>
+        <h1><a href="{% url 'web' %}">Roll & Post</a></h1>
         <nav>
             <ul>
-                <li><a href = "/posts/">Para ti</a></li>
-                <li><a href = "/characters/">Personajes</a></li>
+                <li><a href = "/tablon/">Tablón para ti</a></li>
+                <li><a href = "/gremio/">Gremio de aventureros</a></li>
                 {% if user.is_authenticated %}
+                    <li><a href="{% url 'susurros' %}">Susurros</a></li>
+                    {% if user.profile %}
+                        <li><a href="{% url 'detalle_profile' user.profile.id %}">Mi Perfil</a></li>
+                    {% endif %}
                     <li>
                         <form action = "{% url 'logout' %}" method = "post">
                             {% csrf_token %}
@@ -26,13 +31,15 @@
             </ul>
         </nav>
         {% if user.is_authenticated %}
-            Hola, {{ user.username }}!
+            <p>Hola, {{ user.username }}!</p>
         {% endif %}
     </header>
+
     <main>
         {% block dinamic_content %}
         {% endblock %}
     </main>
+    
     <footer>
         <p>&copy; 2026 Roll & Post. Todos los derechos reservados.</p>
     </footer>

@@ -1,0 +1,39 @@
+{% block dinamic_content %}
+    <h2>Perfil de {{ profile.user.username }}</h2>
+
+    {% if profile.photo %}
+        <img src="{{ profile.photo.url }}" alt="Foto de {{ profile.user.username }}" style="max-width: 180px">
+    {% endif %}
+    
+    <p><strong>Biografía:</strong> {{ profile.biography|default:"Este aventurero aún no ha escrito su historia." }}</p>
+
+    {% if profile.user == user %}
+        <p><a href="{% url 'editar_profile' profile.id %}">Editar mi perfil</a></p>
+    {% endif %} 
+
+    <hr>
+
+    <h3>Personajes compartidos en el Gremio ({{ characters.count }})</h3>
+    <ul>
+        {% for character in characters %}
+            <li>
+                <a href="{% url 'detalle_character' character.id %}">{{ character.name }}</a> - {{ character.race }} {{ character.character_class }}
+            </li>
+        {% empty %}
+            <li>No hay personajes compartidos en el Gremio.</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <h3>Publicaciones en el Tablón ({{ posts.count }})</h3>
+    {% for post in posts %}
+        <article>
+            <p>{{ post.content }}</p>
+                <img src ="{{ post.image.url }}" alt="Imagen de la publicación" style="max-width: 300px">
+                {% endif %}
+        </article>
+    {% empty %}
+        <p>No hay publicaciones en el Tablón.</p>
+    {% endfor %}
+{% endblock %}

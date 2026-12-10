@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+
+    <h2>Tablón para ti</h2>
+
+    {% if user.is_authenticated %}
+    <section>
+        <h3>Publicar nueva crónica</h3>
+        <form action="{% url 'crear_post' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ post_form.as_p }}
+            <button type = "submit">Clavar en el tablón</button>
+        </form>
+    </section>
+    <hr>
+    {% endif %}
+
+    <section>
+        {% for post in posts %}
+            <article>
+                <p>
+                <strong>{{ post.user.username }}</strong>
+                    {% if post.character %}
+                        · Personaje mencionado: <a href="{% url 'detalle_character' post.character.id %}">{{ post.character.name }}</a>
+                    {% endif %}
+                    {% if post.user == user %}
+                        | <a href="{% url 'editar_post' post.id %}">Editar</a>
+                        | <a href="{% url 'borrar_post' post.id %}">Borrar</a>
+                    {% endif %}
+                </p>
+
+                <p>{{ post.content }}</p>
+
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="Imagen de la crónica" style="max-width: 400px;">
+                {% endif %}
+
+                <form action="{% url 'toggle_like' post.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">🎲 Inspiración ({{ post.like_set.count }})</button>
+                </form>
+
+                <div>
+                    <h4>Comentarios ({{ post.comment_set.count }})</h4>
+                    <ul>
+                        {% for comentario in post.comment_set.all %}
+                            <li><strong>{{ comentario.user.username }}:</strong> {{ comentario.content }}</li>
+                        {% empty %}
+                            <li>Aún no hay comentarios.</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'crear_comentario' post.id %}" method="post">
+                            {% csrf_token %}
+                            {{ comment_form.as_p }}
+                            <button type="submit">Comentar</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+            <hr>
+        {% empty %}
+            <p>El tablón está vacío. ¡Sé el primero en publicar una crónica!</p>
+        {% endfor %}
+    </section>
+{% endblock %}

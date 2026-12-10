@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block dinamic_content %}
+    <h2>¿Seguro que quieres retirar a {{ character.name }} del Gremio?</h2>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Sí, eliminar ficha</button>
+    </form>
+    <p><a href="{% url 'detalle_character' character.id %}">Cancelar</a></p>
+{% endblock %}

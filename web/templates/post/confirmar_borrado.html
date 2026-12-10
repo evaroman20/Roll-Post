@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <h2>¿Seguro que quieres borrar esta crónica?</h2>
+    <p> {{ post.content}}</p>
+    <form method = "post">
+        {% csrf_token %}
+        <button type = "submit">Sí, borrar</button>
+    </form>
+        <a href="{% url 'tablon' %}">Cancelar</a>
+{% endblock %}

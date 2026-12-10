@@ -16,13 +16,18 @@ class PostForm(forms.ModelForm):
     class Meta:
         model = Post
         fields = ["content", "image", "character"]
+        labels = {
+            "content": "Tu mensaje para el tablón",
+            "image": "Imagen (opcional)",
+            "character": "Personaje del gremio relacionado (opcional)",
+        }
+
 
     def __init__(self, *args, **kwargs):
-        user = kwargs.pop("user", None)
+        kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
-        if user is not None:
-            self.fields["character"].queryset = Character.objects.filter(user = user)
-            self.fields["character"].required = False
+        self.fields["character"].queryset = Character.objects.filter(user = user)
+        self.fields["character"].required = False
 
 class CommentForm(forms.ModelForm):
     class Meta:
