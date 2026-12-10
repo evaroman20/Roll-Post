@@ -22,12 +22,13 @@ class PostForm(forms.ModelForm):
             "character": "Personaje del gremio relacionado (opcional)",
         }
 
-
     def __init__(self, *args, **kwargs):
-        kwargs.pop("user", None)
+        user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
-        self.fields["character"].queryset = Character.objects.filter(user = user)
-        self.fields["character"].required = False
+
+        if user is not None:
+            self.fields["character"].queryset = Character.objects.filter(user = user)
+            self.fields["character"].required = False
 
 class CommentForm(forms.ModelForm):
     class Meta:

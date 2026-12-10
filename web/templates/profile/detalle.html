@@ -30,8 +30,9 @@
     {% for post in posts %}
         <article>
             <p>{{ post.content }}</p>
+            {% if post.image %}
                 <img src ="{{ post.image.url }}" alt="Imagen de la publicación" style="max-width: 300px">
-                {% endif %}
+            {% endif %}
         </article>
     {% empty %}
         <p>No hay publicaciones en el Tablón.</p>
