@@ -1,58 +1,175 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Profile, Character, Post, Like, Comment, Message
-from .forms import ProfileForm, CharacterForm, PostForm, LikeForm, CommentForm, MessageForm
+from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
 from django.contrib.auth import login
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import permission_required, login_required
 
 def vista_inicio(request):
     return render(request, "inicio.html")
 
-# VISTAS DE PROFILES
-
-def vista_detalle_profiles(request, id_user):
-    profile_seleccionado = get_object_or_404(Profile, id = id_user)
-    return render(request, "profile/detalle.html", {"profile": profile_seleccionado})
-
-def vista_crear_profile(request):
-    if request.method == "POST":
-      form = ProfileForm(request.POST)
-      if form.is_valid():
-            form.save()
-            return redirect("web")
-    else:
-         form = ProfileForm()
-
-    return render(request, "profile/formulario.html", {"form": form})
-
-def vista_editar_profile(request, id_user):
-    profile_viejo = get_object_or_404(Profile, id = id_user)
-    if request.method == "POST":
-       form = ProfileForm(request.POST, instance = profile_viejo)
-       if form.is_valid():
-          form.save()
-          return redirect("detalle", id_user = profile_viejo.id)
-    else:
-       form = ProfileForm(instance = profile_viejo)
-    return render(request, "profile/formulario.html", {"form": form})
-
-def borrar_profile(request, id_user):
-    profile = get_object_or_404(Profile, id = id_user)
-    if request.method == "POST":
-            profile.delete()
-            return redirect("profile")
-    return render(request, "profile/confirmar_borrado.html", {"profile": profile})
-
-   
-
 def registro(request):
   if request.method == "POST":
-    form = UserCreationForm(request.POST)
+    form = CustomRegistroForm(request.POST)
     if form.is_valid():
       user = form.save()
       login(request, user)
       return redirect("catalogo")
   else:
-    form = UserCreationForm()
+    form = CustomRegistroForm()
   return render(request, "registration/registro.html", {"form": form})
+
+# VISTA TABLÓN PRINCIPAL (POSTS, LIKES Y COMMENTS)
+
+def vista_tablon(request):
+    post = Post.objects.all().order_by("-id")
+    post_form = PostForm(user = request.user) if request.user.is_authenticated else None
+    comment_form = CommentForm()
+    return render(request, "post/tablon.html", {
+        "posts": post,
+        "post_form": post_form,
+        "comment_form": comment_form
+    })
+
+@login_required
+def vista_crear_post(request):
+    if request.method == "POST":
+        form = PostForm(request.POST, user = request.user)
+        if form.is_valid():
+            post = form.save(commit = False)
+            post.user = request.user
+            post.save()
+            return redirect("tablon")
+    else:
+        form = PostForm(user = request.user)
+    return render (request, "post/formulario.html", {"form": form})
+
+@login_required
+def vista_editar_post(request, id_post):
+    post_viejo = get_object_or_404(Post, id = id_post, user = request.user)
+    if request.method == "POST":
+        form = PostForm(request.POST, instance = post_viejo, user = request.user)
+        if form.is_valid():
+            form.save()
+            return redirect("tablon")
+    else:
+        form = PostForm(instance = post_viejo, user = request.user)
+    return render(request, "post/formulario.html", {"form": form})
+
+@login_required
+def borrar_post(request, id_post):
+    post = get_object_or_404(Post, id = id_post, user = request.user)
+    if request.method == "POST":
+        post.delete()
+        return redirect("tablon")
+    return render(request, "post/confirmar_borrado.html", {"post": post})
+
+@login_required
+def toggle_like(request, id_post):
+    post = get_object_or_404(Post, id = id_post)
+    like, creado = Like.objects.get_or_create(user = request.user, post = post)
+    if not creado:
+        like.delete()
+    return redirect("tablon")
+
+@login_required
+def crear_comentario(request, id_post):
+    post = get_object_or_404(Post, id = id_post)
+    if request.method == "POST":
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit = False)
+            comment.user = request.user
+            comment.post = post
+            comment.save()
+    return redirect("tablon")
+
+
+# VISTAS DE PROFILES
+
+def vista_detalle_profiles(request, id_profile):
+    profile_seleccionado = get_object_or_404(Profile, id = id_profile)
+    character_user = Character.objects.filter(user = profile_seleccionado.user)
+    post_user = Post.objects.filter(user = profile_seleccionado.user).order_by("-id")
+    return render(request, "profile/detalle.html", {
+        "profiles": profile_seleccionado,
+        "characters": character_user,
+        "posts": post_user,
+    })
+
+@login_required
+def vista_editar_profile(request, id_profile):
+    profile_viejo = get_object_or_404(Profile, id = id_profile, user = request.user)
+    if request.method == "POST":
+       form = ProfileForm(request.POST, instance = profile_viejo)
+       if form.is_valid():
+          form.save()
+          return redirect("detalle_profile", id_profile = profile_viejo.id)
+    else:
+       form = ProfileForm(instance = profile_viejo)
+    return render(request, "profile/formulario.html", {"form": form})
+
+
+# VISTAS DE CHARACTERS
+
+def vista_gremio(request):
+    character = Character.objects.filter(is_public = True).order_by("-level")
+    return render(request, "charcater/gremio.html", {"character": character})
+
+def vista_characters(request, id_character):
+    character_seleccionado = get_object_or_404(Character, id = id_character)
+    return render(request, "character/detalle.html", {"character": character_seleccionado})
+
+@login_required
+def vista_crear_characters(request):
+    if request.method == "POST":
+      form = CharacterForm(request.POST)
+      if form.is_valid():
+            character = form.save(commit = False)
+            character.user = request.user
+            character.save()
+            return redirect("gremio")
+    else:
+         form = CharacterForm()
+    return render(request, "character/formulario.html", {"form": form})
+
+
+@login_required
+def vista_editar_characters(request, id_character):
+    character_viejo = get_object_or_404(Character, id = id_character, user = request.user)
+    if request.method == "POST":
+        form = CharacterForm(request.POST, instance = character_viejo)
+        if form.is_valid():
+            form.save()
+            return redirect("detalle_character", id_character = character_viejo.id)
+        else:
+            form = CharacterForm(instance = character_viejo)
+        return render(request, "character/formulario.html", {"form": form})
+
+@login_required
+def borrar_characters(request, id_character):
+    character = get_object_or_404(Character, id = id_character, user = request.user)
+    if request.method == "POST":
+            character.delete()
+            return redirect("gremio")
+    return render(request, "character/confirmar_borrado.html", {"character": character})
+
+
+# VISTAS DE MENSAJES
+
+@login_required
+def vista_susurros(request):
+    mensajes = Message.objects.filter(sender=request.user, receiver=request.user).order_by("-date")
+    if request.method == "POST":
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            mensaje = form.save(commit = False)
+            mensaje.sender = request.user
+            mensaje.save()
+            return redirect("susurros")
+    else:
+        form = MessageForm()
+    return render(request, "message/susurros.html", {"mensajes": mensajes, "form": form})
+
+
+
 

@@ -5,32 +5,34 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ["id", "bio", "photo", "id_user"]
+        fields = ["bio", "photo"]
 
 class CharacterForm(forms.ModelForm):
     class Meta:
         model = Character
-        fields = ["id", "user", "name", "race", "character_class", "level", "backstory", "avatar", "strength", "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public", "created_at"]
+        fields = ["name", "race", "character_class", "level", "backstory", "avatar", "strength", "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
 
 class PostForm(forms.ModelForm):
     class Meta:
         model = Post
-        fields = ["id", "content", "image", "created_at", "user", "character"]
+        fields = ["content", "image", "character"]
 
-class LikeForm(forms.ModelForm):
-    class Meta:
-        model = Like
-        fields = ["id", "post", "user"]
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
+        super().__init__(*args, **kwargs)
+        if user is not None:
+            self.fields["character"].queryset = Character.objects.filter(user = user)
+            self.fields["character"].required = False
 
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
-        fields = ["id", "content", "created_at", "post", "user"]
+        fields = ["content"]
 
 class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
-        fields = ["id", "content", "created_at", "sender", "receiver"]
+        fields = ["content", "receiver"]
 
 class CustomLoginForm(AuthenticationForm):
     error_messages = {

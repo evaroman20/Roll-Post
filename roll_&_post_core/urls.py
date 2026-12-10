@@ -17,12 +17,15 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from django.contrib.auth import views as auth_views
+from django.conf.urls.static import static
+
 from web import views
 from web.forms import CustomLoginForm
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
+    path("", views.vista_inicio, name = "web"),
     path("registro/", views.registro, name = "registro"),
     path(
         "login/",
@@ -33,6 +36,21 @@ urlpatterns = [
         name = "login",
     ),
     path("logout/", auth_views.LoginView.as_view(), name = "logout"),
+    path("tablon/", views.vista_tablon, name = "tablon"),
+    path("post/nuevo/", views.vista_crear_post, name = "crear_post"),
+    path("post/<uuid:id_post>/editar/", views.vista_editar_post, name = "editar_post"),
+    path("post/<uuid:id_post>/borrar/", views.borrar_post, name = "borrar_post"),
+    path("post/<uuid:id_post>/like/", views.toggle_like, name = "toggle_like"),
+    path("post/<uuid:id_post>/comentar/", views.crear_comentario, name = "crear_comentario"),
 
-    path("", views.vista_inicio, name = "web"),
+    path("gremio/", views.vista_gremio, name = "gremio"),
+    path("personaje/<uuid:id_character>/", views.vista_characters, name = "personaje"),
+    path("personaje/nuevo/", views.vista_crear_characters, name = "crear_personaje"),
+    path("personaje/<uuid:id_character>/editar/", views.vista_editar_characters, name = "editar_personaje"),
+    path("personaje/<uuid:id_character>/borrar/", views.borrar_characters, name = "borrar_personaje"),
+
+    path("perfil/<uuid:id_profile>/", views.vista_detalle_profiles, name = "detalle_profile"),
+    path("perfil/<uuid:id_profile>/editar/", views.vista_editar_profile, name = "editar_profile"),
+
+    path("mensajes/", views.vista_susurros, name = "susurros"),
 ]
