@@ -158,7 +158,7 @@ def borrar_characters(request, id_character):
 
 @login_required
 def vista_susurros(request):
-    mensajes = Message.objects.filter(sender=request.user, receiver=request.user).order_by("-date")
+    mensajes = Message.objects.filter(sender=request.user, receiver=request.user).order_by("-created_at")
     if request.method == "POST":
         form = MessageForm(request.POST)
         if form.is_valid():
