@@ -16,17 +16,17 @@
 
     <section>
         <h3>Historial de susurros</h3>
-        {& for messages in messages %}
+        {% for msg in mensajes %}
             <article>
                 <p>
-                    {% if messages.sender == user %}
-                        <strong>Tú</strong> → para <strong> {{ messages.receiver.username }} <br>
+                    {% if msg.sender == user %}
+                        <strong>Tú</strong> → para <strong>{{ msg.receiver.username }}</strong><br>
                     {% else %}
-                        De <strong>{{ msg.sender.username }}</strong> → para <strong>ti</strong>
+                        De <strong>{{ msg.sender.username }}</strong> → para <strong>ti</strong><br>
                     {% endif % }
-                    <small>({{ messages.date|date:"d/m/Y H:i" }})</small>
+                    <small>({{ msg.created_at|date:"d/m/Y H:i" }})</small>
                 </p>
-                <p>{{ messages.content }}</p>
+                <p>{{ msg.content }}</p>
             </article>
             <hr>
         {% empty %}
