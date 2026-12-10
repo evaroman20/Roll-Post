@@ -35,7 +35,7 @@ urlpatterns = [
         ),
         name = "login",
     ),
-    path("logout/", auth_views.LoginView.as_view(), name = "logout"),
+    path("logout/", auth_views.LogoutView.as_view(), name = "logout"),
     path("tablon/", views.vista_tablon, name = "tablon"),
     path("post/nuevo/", views.vista_crear_post, name = "crear_post"),
     path("post/<uuid:id_post>/editar/", views.vista_editar_post, name = "editar_post"),

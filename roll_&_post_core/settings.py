@@ -142,3 +142,6 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGIN_REDIRECT_URL = "tablon"
+LOGOUT_REDIRECT_URL = "web"
