@@ -5,7 +5,7 @@
         <img src="{{ profile.photo.url }}" alt="Foto de {{ profile.user.username }}" style="max-width: 180px">
     {% endif %}
     
-    <p><strong>Biografía:</strong> {{ profile.biography|default:"Este aventurero aún no ha escrito su historia." }}</p>
+    <p><strong>Biografía:</strong> {{ profile.bio|default:"Este aventurero aún no ha escrito su historia." }}</p>
 
     {% if profile.user == user %}
         <p><a href="{% url 'editar_profile' profile.id %}">Editar mi perfil</a></p>
@@ -17,7 +17,7 @@
     <ul>
         {% for character in characters %}
             <li>
-                <a href="{% url 'detalle_character' character.id %}">{{ character.name }}</a> - {{ character.race }} {{ character.character_class }}
+                <a href="{% url 'character' character.id %}">{{ character.name }}</a> - {{ character.race }} {{ character.character_class }}
             </li>
         {% empty %}
             <li>No hay personajes compartidos en el Gremio.</li>

@@ -86,7 +86,7 @@ def crear_comentario(request, id_post):
 
 # VISTAS DE PROFILES
 
-def vista_detalle_profiles(request, id_profile):
+def vista_detalle_profile(request, id_profile):
     profile_seleccionado = get_object_or_404(Profile, id = id_profile)
     character_user = Character.objects.filter(user = profile_seleccionado.user)
     post_user = Post.objects.filter(user = profile_seleccionado.user).order_by("-id")
