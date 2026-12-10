@@ -37,7 +37,7 @@
 
                 <p><strong>Raza y Clase:</strong> {{ char.race }} · {{ char.character_class }}</p>
                 <p><small>Creado por: {{ char.user.username }}</small></p>
-                <p><a href="{% url 'detalle_character' char.id %}">Ver ficha completa →</a></p>
+                <p><a href="{% url 'character' char.id %}">Ver ficha completa →</a></p>
             </article>
             <hr>
         {% empty %}

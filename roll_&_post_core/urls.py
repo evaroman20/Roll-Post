@@ -49,7 +49,7 @@ urlpatterns = [
     path("personaje/<uuid:id_character>/editar/", views.vista_editar_characters, name = "editar_character"),
     path("personaje/<uuid:id_character>/borrar/", views.borrar_characters, name = "borrar_character"),
 
-    path("perfil/<uuid:id_profile>/", views.vista_detalle_profiles, name = "detalle_profile"),
+    path("perfil/<uuid:id_profile>/", views.vista_detalle_profile, name = "detalle_profile"),
     path("perfil/<uuid:id_profile>/editar/", views.vista_editar_profile, name = "editar_profile"),
 
     path("mensajes/", views.vista_susurros, name = "susurros"),
