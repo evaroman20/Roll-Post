@@ -23,7 +23,7 @@
                         <strong>Tú</strong> → para <strong>{{ msg.receiver.username }}</strong><br>
                     {% else %}
                         De <strong>{{ msg.sender.username }}</strong> → para <strong>ti</strong><br>
-                    {% endif % }
+                    {% endif %}
                     <small>({{ msg.created_at|date:"d/m/Y H:i" }})</small>
                 </p>
                 <p>{{ msg.content }}</p>
