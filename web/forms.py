@@ -28,8 +28,7 @@ class PostForm(forms.ModelForm):
 
         if user is not None:
             self.fields["character"].queryset = Character.objects.filter(user = user)
-            self.fields["character"].required = False
-
+        
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
@@ -51,9 +50,9 @@ class CustomRegistroForm(UserCreationForm):
         "password_mismatch": "Las contraseñas que escribiste no son iguales",
     }
 
-def __init__(self, *args, **kwargs):
-    super().__init__(*args, *kwargs)
-    self.fields["username"].error_messages = {
-        "unique": "Ese nombre de usuario ya está ocupado",
-        "required": "Debes elegir un nombre de usuario",
-    }
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].error_messages = {
+            "unique": "Ese nombre de usuario ya está ocupado",
+            "required": "Debes elegir un nombre de usuario",
+        }
