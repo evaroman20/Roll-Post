@@ -13,7 +13,7 @@ def registro(request):
     if form.is_valid():
       user = form.save()
       login(request, user)
-      return redirect("catalogo")
+      return redirect("web")
   else:
     form = CustomRegistroForm()
   return render(request, "registration/registro.html", {"form": form})
@@ -112,8 +112,8 @@ def vista_editar_profile(request, id_profile):
 # VISTAS DE CHARACTERS
 
 def vista_gremio(request):
-    character = Character.objects.filter(is_public = True).order_by("-level")
-    return render(request, "charcater/gremio.html", {"character": character})
+    characters = Character.objects.filter(is_public = True).order_by("-level")
+    return render(request, "character/gremio.html", {"characters": characters})
 
 def vista_characters(request, id_character):
     character_seleccionado = get_object_or_404(Character, id = id_character)
