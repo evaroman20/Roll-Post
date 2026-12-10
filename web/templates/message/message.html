@@ -5,10 +5,10 @@
 
     <section>
         <h3>Enviar un nuevo susurro</h3>
-        <form method="post">
+        <form method = "post">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit">Enviar susurro</button>
+            <button type = "submit">Enviar susurro</button>
         </form>
     </section>
 
