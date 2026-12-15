@@ -1,4 +1,5 @@
 from django.db import models
+from django.dispatch import receiver
 from django.contrib.auth.models import User
 import uuid
 
@@ -67,7 +68,7 @@ class Character(models.Model):
             resultado.append({
                 "abreviatura": abreviatura,
                 "nombre": nombre,
-                "valor": valor
+                "valor": valor,
                 "modificador": f"+{mod}" if mod >= 0 else str(mod),
             })
         return resultado
@@ -135,8 +136,3 @@ class Follow(models.Model):
 
     def __init__(self):
         return f"{self.follower.username} sigue a {self.followed.username}."
-
-@receiver(post_save, sender = user)
-def crear_perfil(sender, instance, created, **kwargs):
-    if created:
-        Profile.objects.get_or_create(user = instance)
