@@ -1,5 +1,4 @@
 from django.db import models
-from django.dispatch import receiver
 from django.contrib.auth.models import User
 import uuid
 
@@ -54,12 +53,12 @@ class Character(models.Model):
     @property
     def atributos(self):
         datos = [
-            ("FUE", "Fuerza", self.strength)
-            ("DES", "Destreza", self.dexterity)
-            ("CON", "Constitución", self.constitution)
-            ("INT", "Inteligencia", self.intelligence)
-            ("SAB", "Sabiduría", self.wisdom)
-            ("CAR", "Carisma", self.charisma)
+            ("FUE", "Fuerza", self.strength),
+            ("DES", "Destreza", self.dexterity),
+            ("CON", "Constitución", self.constitution),
+            ("INT", "Inteligencia", self.intelligence),
+            ("SAB", "Sabiduría", self.wisdom),
+            ("CAR", "Carisma", self.charisma),
         ]
 
         resultado = []
