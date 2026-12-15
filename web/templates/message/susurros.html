@@ -1,36 +1,46 @@
-{% extends 'base.html' %}
-{% block dinamic_content %}
+{% extends "base.html" %}
+{% block title %}Susurros · Roll & Post{% endblock %}
+{% block content %}
+<h1 class="rp-page-title">Susurros</h1>
+<p class="rp-page-intro">Mensajes privados entre tú y otros jugadores.</p>
 
-    <h2>Susurros (Mensajes Privados)</h2>
-
-    <section>
-        <h3>Enviar un nuevo susurro</h3>
-        <form method = "post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type = "submit">Enviar susurro</button>
-        </form>
-    </section>
-
-    <hr>
-
-    <section>
-        <h3>Historial de susurros</h3>
-        {% for msg in mensajes %}
-            <article>
-                <p>
-                    {% if msg.sender == user %}
-                        <strong>Tú</strong> → para <strong>{{ msg.receiver.username }}</strong><br>
+<div class="rp-inbox" style="margin-top: 28px">
+    <section aria-label="Tus mensajes">
+        {% if mensajes %}
+            <ul class="rp-inbox__list">
+                {% for m in mensajes %}
+                    {% if m.sender == user %}
+                        <li class="rp-inbox__item rp-inbox__item--sent">
+                            {% include "includes/avatar_usuario.html" with u=m.receiver clase="rp-avatar--sm" %}
+                            <div><p class="rp-inbox__who">Para <b>{{ m.receiver.username }}</b></p><p class="rp-inbox__text">{{ m.content|linebreaksbr }}</p></div>
+                            <time class="rp-inbox__time" datetime="{{ m.created_at|date:'c' }}">hace {{ m.created_at|timesince }}</time>
+                        </li>
                     {% else %}
-                        De <strong>{{ msg.sender.username }}</strong> → para <strong>ti</strong><br>
+                        <li class="rp-inbox__item">
+                            {% include "includes/avatar_usuario.html" with u=m.sender clase="rp-avatar--sm" %}
+                            <div><p class="rp-inbox__who">De <b>{{ m.sender.username }}</b></p><p class="rp-inbox__text">{{ m.content|linebreaksbr }}</p></div>
+                            <time class="rp-inbox__time" datetime="{{ m.created_at|date:'c' }}">hace {{ m.created_at|timesince }}</time>
+                        </li>
                     {% endif %}
-                    <small>({{ msg.created_at|date:"d/m/Y H:i" }})</small>
-                </p>
-                <p>{{ msg.content }}</p>
-            </article>
-            <hr>
-        {% empty %}
-            <p>No has susurrado todavía. ¡Envía el primero!.</p>
-        {% endfor %}
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="rp-empty">
+                <svg class="rp-pin rp-pin--alerta" viewBox="0 0 100 100" aria-hidden="true"><use href="#rp-pin"/></svg>
+                <h2>Todavía no hay susurros</h2>
+                <p>Escribe a alguien desde el formulario.</p>
+            </div>
+        {% endif %}
     </section>
+
+    <aside class="rp-inbox__compose">
+        <form class="rp-notice rp-form" method="post">
+            <svg class="rp-pin rp-pin--alerta" viewBox="0 0 100 100" aria-hidden="true"><use href="#rp-pin"/></svg>
+            <h2>Nuevo susurro</h2>
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="rp-btn" type="submit">Enviar susurro</button>
+        </form>
+    </aside>
+</div>
 {% endblock %}
