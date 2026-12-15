@@ -7,7 +7,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 #PROFILE
 
 class ProfileForm(forms.ModelForm):
-    photo = forms.ImageField(required = False, label = "Foto de perfil")
+    photo = forms.FileField(required = False, label = "Foto de perfil")
     class Meta:
         model = Profile
         fields = ["bio"]
@@ -17,7 +17,7 @@ class ProfileForm(forms.ModelForm):
 #CHARACTER
 
 class CharacterForm(forms.ModelForm):
-    avatar = forms.ImageField(required = True, label = "Avatar")
+    avatar = forms.FileField(required = True, label = "Avatar")
     class Meta:
         model = Character
         fields = ["name", "race", "character_class", "level", "backstory", "strength", "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
@@ -48,7 +48,7 @@ class CharacterForm(forms.ModelForm):
 #POST
 
 class PostForm(forms.ModelForm):
-    image = forms.ImageField(required = False, label = "Imagen")
+    image = forms.FileField(required = False, label = "Imagen")
     class Meta:
         model = Post
         fields = ["content", "character"]
