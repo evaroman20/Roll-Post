@@ -1,46 +1,32 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% block title %}Gremio de Aventureros · Roll & Post{% endblock %}
+{% block content %}
+<div class="rp-page-head">
+    <div>
+        <h1 class="rp-page-title">Gremio de Aventureros</h1>
+        <p class="rp-page-intro">Los personajes que la comunidad ha hecho públicos, del más curtido al más novato.</p>
+    </div>
+    {% if user.is_authenticated %}<a class="rp-btn" href="{% url 'crear_character' %}">Crear personaje</a>{% endif %}
+</div>
 
-{% block dinamic_content %}
-    <h2>Gremio de Aventureros</h2>
-    <p>Explora las fichas creadas por la comunidad y llévalas a tus partidas.</p>
+<nav class="rp-chips" aria-label="Filtrar por rango">
+    <a class="rp-chip" href="{% url 'gremio' %}" {% if not rango %}aria-current="true"{% endif %}>Todos</a>
+    <a class="rp-chip" href="?rango=semidios" {% if rango == 'semidios' %}aria-current="true"{% endif %}><svg class="rp-pin" viewBox="0 0 100 100" data-rank="semidios" aria-hidden="true"><use href="#rp-pin"/></svg>Leyenda</a>
+    <a class="rp-chip" href="?rango=azote" {% if rango == 'azote' %}aria-current="true"{% endif %}><svg class="rp-pin" viewBox="0 0 100 100" data-rank="azote" aria-hidden="true"><use href="#rp-pin"/></svg>Terror</a>
+    <a class="rp-chip" href="?rango=rata" {% if rango == 'rata' %}aria-current="true"{% endif %}><svg class="rp-pin" viewBox="0 0 100 100" data-rank="rata" aria-hidden="true"><use href="#rp-pin"/></svg>Cazarratas</a>
+    <a class="rp-chip" href="?rango=goblin" {% if rango == 'goblin' %}aria-current="true"{% endif %}><svg class="rp-pin" viewBox="0 0 100 100" data-rank="goblin" aria-hidden="true"><use href="#rp-pin"/></svg>Goblin</a>
+</nav>
 
-    {% if user.is_authenticated %}
-        <p><a href="{% url 'crear_character' %}" class="rp-btn">+ Subir nuevo personaje al Gremio</a></p>
-    {% endif %}
-
-    <hr>
-
-    <section class="rp-gremio-grid">
-        {% for char in characters %}
-            <article>
-                {% if char.avatar %}
-                    <img src="{{ char.avatar }}" alt="{{ char.name }}" style="max-width: 150px;">
-                {% endif %}
-
-                <h3>
-                    <a href="{% url 'character' char.id %}">{{ char.name }}</a>
-                    <span class="rp-level">nv {{ char.level }}</span>
-                </h3>
-
-                <p>
-                    <strong>Rango:</strong>
-                    {% if char.level <= 4 %}
-                        Carne de Goblin
-                    {% elif char.level <= 9 %}
-                        Cazarratas de Taberna
-                    {% elif char.level <= 14 %}
-                        Azote de Mazmorras
-                    {% else %}
-                        Semidios del Crítico
-                    {% endif %}
-                </p>
-
-                <p><strong>Raza y Clase:</strong> {{ char.race }} · {{ char.character_class }}</p>
-                <p><small>Creado por: {{ char.user.username }}</small></p>
-                <p><a href="{% url 'character' char.id %}">Ver ficha completa →</a></p>
-            </article>
-        {% empty %}
-            <p>Aún no hay aventureros inscritos en el gremio. ¡Sé el primero en subir una ficha!</p>
-        {% endfor %}
-    </section>
+{% if characters %}
+    <ul class="rp-sheet">
+        {% for c in characters %}{% include "includes/personaje.html" %}{% endfor %}
+    </ul>
+{% else %}
+    <div class="rp-empty">
+        <svg class="rp-pin" viewBox="0 0 100 100" aria-hidden="true"><use href="#rp-pin"/></svg>
+        <h2>No hay aventureros aquí</h2>
+        <p>Prueba con otro rango o crea el primer personaje.</p>
+        {% if user.is_authenticated %}<a class="rp-btn" href="{% url 'crear_character' %}">Crear personaje</a>{% endif %}
+    </div>
+{% endif %}
 {% endblock %}

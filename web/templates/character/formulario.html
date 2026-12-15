@@ -1,11 +1,52 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% block title %}{% if character %}Editar a {{ character.name }}{% else %}Crear personaje{% endif %} · Roll & Post{% endblock %}
+{% block content %}
+<div class="rp-sheet-form">
+    <h1>{% if character %}Editar a {{ character.name }}{% else %}Crear personaje{% endif %}</h1>
+    <p>El rango se calcula solo a partir del nivel.</p>
 
-{% block dinamic_content %}
-    <h2>Ficha de Aventurero</h2>
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Guardar ficha</button>
+    <form class="rp-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <fieldset>
+        <legend>Quién es</legend>
+        <div class="rp-field">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
+        <div class="rp-form-row">
+            <div class="rp-field">{{ form.race.label_tag }}{{ form.race }}{{ form.race.errors }}</div>
+            <div class="rp-field">{{ form.character_class.label_tag }}{{ form.character_class }}{{ form.character_class.errors }}</div>
+            <div class="rp-field">{{ form.level.label_tag }}{{ form.level }}{{ form.level.errors }}</div>
+        </div>
+        <div class="rp-field">
+            {{ form.avatar.label_tag }}
+            {% if character.avatar %}<span class="rp-avatar rp-avatar--lg"><img src="{{ character.avatar }}" alt="Avatar actual"></span><span class="rp-help">Sube otra imagen solo si quieres cambiarla.</span>{% endif %}
+            {{ form.avatar }}{{ form.avatar.errors }}
+        </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Atributos</legend>
+            <div class="rp-form-row">
+                <div class="rp-field">{{ form.strength }}</div>
+                <div class="rp-field">{{ form.dexterity }}</div>
+                <div class="rp-field">{{ form.constitution }}</div>
+                <div class="rp-field">{{ form.intelligence }}</div>
+                <div class="rp-field">{{ form.wisdom }}</div>
+                <div class="rp-field">{{ form.charisma }}</div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Historia</legend>
+            <div class="rp-field">{{ form.backstory.label_tag }}{{ form.backstory }}{{ form.backstory.errors }}</div>
+            <div class="rp-check">{{ form.is_public }}{{ form.is_public.label_tag }}</div>
+        </fieldset>
+
+    <div class="rp-form-actions">
+        {% if character %}<a class="rp-btn rp-btn--danger" href="{% url 'borrar_character' character.id %}">Borrar personaje</a>{% endif %}
+        <a class="rp-btn rp-btn--ghost" href="{% if character %}{% url 'character' character.id %}{% else %}{% url 'gremio' %}{% endif %}">Cancelar</a>
+        <button class="rp-btn" type="submit">{% if character %}Guardar cambios{% else %}Crear personaje{% endif %}</button>
+    </div>
     </form>
-    <p><a href="{% url 'gremio' %}">Cancelar</a></p>
+</div>
 {% endblock %}
