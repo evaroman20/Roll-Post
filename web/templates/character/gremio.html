@@ -5,12 +5,12 @@
     <p>Explora las fichas creadas por la comunidad y llévalas a tus partidas.</p>
 
     {% if user.is_authenticated %}
-        <p><a href="{% url 'crear_character' %}">+ Subir nuevo personaje al Gremio</a></p>
+        <p><a href="{% url 'crear_character' %}" class="rp-btn">+ Subir nuevo personaje al Gremio</a></p>
     {% endif %}
 
     <hr>
 
-    <section>
+    <section class="rp-gremio-grid">
         {% for char in characters %}
             <article>
                 {% if char.avatar %}
@@ -19,7 +19,7 @@
 
                 <h3>
                     <a href="{% url 'character' char.id %}">{{ char.name }}</a>
-                    — Nivel {{ char.level }}
+                    <span class="rp-level">nv {{ char.level }}</span>
                 </h3>
 
                 <p>
@@ -39,7 +39,6 @@
                 <p><small>Creado por: {{ char.user.username }}</small></p>
                 <p><a href="{% url 'character' char.id %}">Ver ficha completa →</a></p>
             </article>
-            <hr>
         {% empty %}
             <p>Aún no hay aventureros inscritos en el gremio. ¡Sé el primero en subir una ficha!</p>
         {% endfor %}
