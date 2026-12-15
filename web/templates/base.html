@@ -1,47 +1,72 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang = "es">
+{% load static %}<!DOCTYPE html>
+<html lang="es">
 <head>
-    <meta charset = "UTF-8">
-    <title>Roll & Post</title>
-    <link rel="stylesheet" href = "{% static 'css/main.css' %}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Roll & Post{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700;800&family=Literata:ital,wght@0,400..700;1,400&display=swap">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <header>
-        <h1><a href="{% url 'web' %}">Roll & Post</a></h1>
-        <nav>
-            <ul>
-                <li><a href = "/tablon/">Tablón</a></li>
-                <li><a href = "/gremio/">Gremio de aventureros</a></li>
-                {% if user.is_authenticated %}
-                    <li><a href="{% url 'susurros' %}">Susurros</a></li>
-                    {% if user.profile %}
-                        <li><a href="{% url 'detalle_profile' user.profile.id %}">Mi Perfil</a></li>
-                    {% endif %}
-                    <li>
-                        <form action = "{% url 'logout' %}" method = "post">
-                            {% csrf_token %}
-                            <button type = "submit">Cerrar sesión</button>
-                        </form>
-                    </li>
-                {% else %}
-                    <li><a href = "{% url 'login' %}">Iniciar sesión</a></li>
-                    <li><a href = "{% url 'registro' %}">Registrarse</a></li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% if user.is_authenticated %}
-            <p>Hola, {{ user.username }}!</p>
-        {% endif %}
-    </header>
+{% include "includes/sprite.html" %}
 
-    <main>
-        {% block dinamic_content %}
-        {% endblock %}
-    </main>
-    
-    <footer>
-        <p>&copy; 2026 Roll & Post. Todos los derechos reservados.</p>
-    </footer>
+{% with seccion=request.resolver_match.url_name %}
+<header class="rp-header">
+    <a class="rp-wordmark" href="{% url 'web' %}" aria-label="Roll &amp; Post, inicio">
+        <span aria-hidden="true">R<svg class="rp-wordmark__o" viewBox="-4 -4 108 108"><use href="#rp-pin"/></svg>ll &amp; Post</span>
+    </a>
+
+    <nav class="rp-tabs" aria-label="Secciones">
+        <a class="rp-tab" href="{% url 'tablon' %}"
+            {% if seccion == 'tablon' or seccion == 'crear_post' or seccion == 'editar_post' %}aria-current="page"{% endif %}>Tablón de Misiones</a>
+        <a class="rp-tab" href="{% url 'gremio' %}"
+            {% if seccion == 'gremio' or seccion == 'character' or seccion == 'crear_character' or seccion == 'editar_character' %}aria-current="page"{% endif %}>Gremio de Aventureros</a>
+    </nav>
+
+    <div class="rp-header__actions">
+        {% if user.is_authenticated %}
+            <a class="rp-icon-btn" href="{% url 'susurros' %}" aria-label="Susurros" {% if seccion == 'susurros' %}aria-current="page"{% endif %}>
+                <svg class="rp-ic" aria-hidden="true"><use href="#i-whisper"/></svg>
+            </a>
+            {# Si el usuario no tiene Profile (p. ej. el superusuario), el enlace no se pinta en vez de dar error #}
+            {% url 'detalle_profile' user.profile.id as url_mi_perfil %}
+            {% if url_mi_perfil %}
+                <a class="rp-avatar rp-avatar--sm" href="{{ url_mi_perfil }}" aria-label="Tu perfil">
+                    {% if user.profile.photo %}<img src="{{ user.profile.photo }}" alt="">{% else %}{{ user.username|first|upper }}{% endif %}
+                </a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="rp-btn rp-btn--quiet" type="submit">Salir</button>
+            </form>
+        {% else %}
+            <a class="rp-btn rp-btn--quiet" href="{% url 'login' %}">Iniciar sesión</a>
+            <a class="rp-btn rp-btn--sm" href="{% url 'registro' %}">Registrarse</a>
+        {% endif %}
+    </div>
+</header>
+{% endwith %}
+
+<main class="rp-main">
+    {% block full %}
+    <div class="rp-container">
+        {% if messages %}
+            <ul class="rp-messages">
+                {% for message in messages %}
+                    <li class="rp-message{% if message.tags == 'error' %} rp-message--error{% endif %}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
+</main>
+
+<footer class="rp-footer">Roll & Post</footer>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>
