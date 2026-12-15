@@ -1,40 +1,33 @@
-{% block dinamic_content %}
-    <h2>Perfil de {{ profile.user.username }}</h2>
-
-    {% if profile.photo %}
-        <img src="{{ profile.photo }}" alt="Foto de {{ profile.user.username }}" style="max-width: 180px">
+{% extends "base.html" %}
+{% block title %}{{ profiles.user.username }} · Roll & Post{% endblock %}
+{% block content %}
+<section class="rp-profile">
+    {% include "includes/avatar_usuario.html" with u=profiles.user clase="" %}
+    <div class="rp-profile__id">
+        <h1>{{ profiles.user.username }}</h1>
+        {% if profiles.bio %}<p class="rp-profile__bio">{{ profiles.bio }}</p>{% elif es_mio %}<p class="rp-profile__bio">Aún no has escrito tu biografía.</p>{% endif %}
+        <p class="rp-profile__counts"><span><b>{{ characters|length }}</b> personaje{{ characters|length|pluralize }}</span><span><b>{{ posts|length }}</b> crónica{{ posts|length|pluralize }}</span></p>
+    </div>
+    {% if es_mio %}
+        <a class="rp-btn rp-btn--ghost" href="{% url 'editar_profile' profiles.id %}">Editar perfil</a>
+    {% elif user.is_authenticated %}
+        <a class="rp-btn" href="{% url 'susurros' %}">Enviar un susurro</a>
     {% endif %}
-    
-    <p><strong>Biografía:</strong> {{ profile.bio|default:"Este aventurero aún no ha escrito su historia." }}</p>
+</section>
 
-    {% if profile.user == user %}
-        <p><a href="{% url 'editar_profile' profile.id %}">Editar mi perfil</a></p>
-    {% endif %} 
+<h2 class="rp-section-title">Personajes</h2>
+{% if characters %}
+    <ul class="rp-sheet">{% for c in characters %}{% include "includes/personaje.html" %}{% endfor %}</ul>
+{% else %}
+    <p class="rp-help" style="margin-top:12px">{% if es_mio %}Todavía no has creado ningún personaje. <a href="{% url 'crear_character' %}">Crear uno</a>{% else %}No tiene personajes públicos.{% endif %}</p>
+{% endif %}
 
-    <hr>
-
-    <h3>Personajes compartidos en el Gremio ({{ characters.count }})</h3>
-    <ul>
-        {% for character in characters %}
-            <li>
-                <a href="{% url 'character' character.id %}">{{ character.name }}</a> - {{ character.race }} {{ character.character_class }}
-            </li>
-        {% empty %}
-            <li>No hay personajes compartidos en el Gremio.</li>
-        {% endfor %}
-    </ul>
-
-    <hr>
-
-    <h3>Publicaciones en el Tablón ({{ posts.count }})</h3>
+<h2 class="rp-section-title">Crónicas</h2>
+<div style="max-width: 760px">
     {% for post in posts %}
-        <article>
-            <p>{{ post.content }}</p>
-            {% if post.image %}
-                <img src ="{{ post.image }}" alt="Imagen de la publicación" style="max-width: 300px">
-            {% endif %}
-        </article>
+        {% include "includes/post.html" %}
     {% empty %}
-        <p>No hay publicaciones en el Tablón.</p>
+        <p class="rp-help" style="margin-top:12px">Aún no ha publicado ninguna crónica.</p>
     {% endfor %}
+</div>
 {% endblock %}

@@ -1,10 +1,16 @@
-{% extends 'base.html' %}
-{% block dinamic_content %}
-    <h2>¿Seguro que quieres borrar esta crónica?</h2>
-    <p> {{ post.content}}</p>
-    <form method = "post">
+{% extends "base.html" %}
+{% block title %}Borrar crónica · Roll & Post{% endblock %}
+{% block content %}
+<div class="rp-confirm">
+    <h1>¿Borrar esta crónica?</h1>
+    <p>Se borrarán también sus comentarios e inspiraciones. No se puede deshacer.</p>
+    <blockquote>{{ post.content|truncatewords:30 }}</blockquote>
+    <form method="post">
         {% csrf_token %}
-        <button type = "submit">Sí, borrar</button>
+        <div class="rp-form-actions">
+            <a class="rp-btn rp-btn--ghost" href="{% url 'tablon' %}">Cancelar</a>
+            <button class="rp-btn rp-btn--danger-solid" type="submit">Borrar crónica</button>
+        </div>
     </form>
-        <a href="{% url 'tablon' %}">Cancelar</a>
+</div>
 {% endblock %}
