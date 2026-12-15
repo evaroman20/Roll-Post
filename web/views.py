@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.db.models import Q
 from .models import Profile, Character, Post, Like, Message
 from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
 from django.contrib.auth import login
@@ -28,13 +29,15 @@ def registro(request):
 # VISTA TABLÓN PRINCIPAL (POSTS, LIKES Y COMMENTS)
 
 def vista_tablon(request):
-    post = Post.objects.all().order_by("-id")
+    post = Post.objects.all().order_by("-created_at")
     post_form = PostForm(user = request.user) if request.user.is_authenticated else None
     comment_form = CommentForm()
+    mis_personajes = Character.objects.filter(user = request.user) if request.user.is_authenticated else []
     return render(request, "post/tablon.html", {
         "posts": post,
         "post_form": post_form,
-        "comment_form": comment_form
+        "comment_form": comment_form,
+        "mis personajes": mis_personajes,
     })
 
 @login_required
@@ -140,7 +143,7 @@ def vista_characters(request, id_character):
 @login_required
 def vista_crear_characters(request):
     if request.method == "POST":
-        form = CharacterForm(request.POST)
+        form = CharacterForm(request.POST, request.FILES)
         if form.is_valid():
             character = form.save(commit = False)
             character.user = request.user
@@ -158,7 +161,7 @@ def vista_crear_characters(request):
 def vista_editar_characters(request, id_character):
     character_viejo = get_object_or_404(Character, id = id_character, user = request.user)
     if request.method == "POST":
-        form = CharacterForm(request.POST, instance = character_viejo)
+        form = CharacterForm(request.POST, request.FILES, instance = character_viejo)
         if form.is_valid():
             character = form.save(commit = False)
             character_subido = request.FILES.get("avatar")
@@ -168,7 +171,7 @@ def vista_editar_characters(request, id_character):
             return redirect("detalle_character", id_character = character_viejo.id)
         else:
             form = CharacterForm(instance = character_viejo)
-        return render(request, "character/formulario.html", {"form": form})
+        return render(request, "character/formulario.html", {"form": form, "character": character_viejo})
 
 @login_required
 def borrar_characters(request, id_character):
@@ -183,7 +186,7 @@ def borrar_characters(request, id_character):
 
 @login_required
 def vista_susurros(request):
-    mensajes = Message.objects.filter(sender = request.user, receiver = request.user).order_by("-created_at")
+    mensajes = Message.objects.filter(Q(sender = request.user) | Q(receiver = request.user)).select_related("sender", "receiver", "sender__profile", "receiver__profile").order_by("-created_at")
     if request.method == "POST":
         form = MessageForm(request.POST, user = request.user)
         if form.is_valid():
