@@ -1,32 +1,18 @@
-{% extends 'base.html' %}
-{% block dinamic_content %}
-    <h2>Login de Usuario</h2>
-    <form method = "post">
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · Roll & Post{% endblock %}
+{% block content %}
+<div class="rp-auth">
+    <div class="rp-auth__head">
+        <svg class="rp-pin" viewBox="0 0 100 100" aria-hidden="true"><use href="#rp-pin"/></svg>
+        <h1>De vuelta a la taberna</h1>
+        <p>Entra con tu nombre de aventurero.</p>
+    </div>
+    <form class="rp-form" method="post" action="{% url 'login' %}">
         {% csrf_token %}
-
-        {% if form.non_field_errors %}
-        <div style = "color: red;">
-        <p>Usuario o contraseña incorrectos. Inténtelo de nuevo.</p>
-        </div>
-        {% endif %}
-
-        <div>
-            <label for = "id_username">Nombre de usuario:</label>
-            {{ form.username }}
-            {% if form.username.errors %}
-            <span style="color: red;">{{ form.username.errors|striptags }}</span>
-            {% endif %}
-        </div>
-
-        <div>
-            <label for = "id_password">Contraseña:</label>
-            {{ form.password }}
-            {% if form.password.errors %}
-            <span style="color: red;">{{ form.password.errors|striptags }}</span>
-            {% endif %}
-        </div>
-
-        <button type = "submit">Iniciar Sesión</button>
+        {{ form.as_div }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="rp-btn rp-btn--lg" type="submit">Entrar</button>
     </form>
-    <a href="{% url 'registro' %}">¿No tienes cuenta? Regístrate aquí.</a>
+    <p class="rp-auth__alt">¿Primera vez por aquí? <a href="{% url 'registro' %}">Crea tu cuenta</a></p>
+</div>
 {% endblock %}
