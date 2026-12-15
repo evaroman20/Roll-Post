@@ -12,6 +12,7 @@ class ProfileForm(forms.ModelForm):
         model = Profile
         fields = ["bio"]
         labels = {"bio": "Biografía"}
+        widgets = {"bio": forms.Textarea(attrs = {"rows": 4, "placeholder": "Cuéntale a la taberna quién eres y a qué juegas."})}
 
 #CHARACTER
 
@@ -34,6 +35,15 @@ class CharacterForm(forms.ModelForm):
             "intelligence": "Inteligencia (INT)",
             "is_public": "Visible para la comunidad",
         }
+        widgets = {
+            "level": forms.NumberInput(attrs = {"min":1, "max": 20}),
+            "backstory": forms.Textarea(attrs = {"rows": 5, "placeholder": "¿De dónde viene? ¿Qué busca? ¿Objetivo? Cuenta tu historia aquí."}),
+        }
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            if self.isinstance and self.instance.pk:
+                self.fields["avatar"].required = False
 
 #POST
 
@@ -46,6 +56,7 @@ class PostForm(forms.ModelForm):
             "content": "Tu mensaje para el tablón",
             "character": "Añadir personaje (Opcional)",
         }
+        widgets = {"content": forms.Textarea(attrs = {"rows": 3, "placeholder": "¿Qué pasó anoche?"})}
 
     def __init__(self, *args, **kwargs):
         user = kwargs.pop("user", None)
@@ -72,12 +83,14 @@ class MessageForm(forms.ModelForm):
             "content": "Destinatario",
             "receiver": "Mensaje",
         }
+        widgets = {"content": forms.Textarea(attrs = {"rows": 4, "placeholder": "Escribe en voz baja…"})}
 
-        def __init__(self, *args, **kwargs):
-            user = kwargs.pop("user", None)
-            super().__init__(*args, **kwargs)
-            if user:
-                self.fields["receiver"].queryset = User.objects.exclude(id = user.id)
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
+        super().__init__(*args, **kwargs)
+        self.fields["receiver"].empty_label = "Elige un aventurero"
+        if user:
+            self.fields["receiver"].queryset = User.objects.exclude(id = user.id)
             
 
 #CUSTOM LOGIN FORM
