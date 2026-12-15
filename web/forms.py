@@ -87,9 +87,12 @@ class MessageForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         user = kwargs.pop("user", None)
+        destinatarios = kwargs.pop("destinatarios", None)
         super().__init__(*args, **kwargs)
         self.fields["receiver"].empty_label = "Elige un aventurero"
-        if user:
+        if destinatarios is not None:
+            self.fields["receiver"].queryset = destinatarios
+        elif user:
             self.fields["receiver"].queryset = User.objects.exclude(id = user.id)
             
 

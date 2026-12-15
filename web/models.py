@@ -10,7 +10,7 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete = models.CASCADE)
         
     def __str__(self):
-        return f"Hoja de {self.id_user.username}."
+        return f"Hoja de {self.user.username}."
 
 class Character(models.Model):
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
@@ -41,7 +41,7 @@ class Character(models.Model):
         return "Leyenda del Crítico"
 
     @property
-    def rango_css(self):
+    def rango_slug(self):
         if self.level < 5:
             return "goblin"
         elif self.level < 10:
@@ -49,6 +49,28 @@ class Character(models.Model):
         elif self.level < 15:
             return "terror"
         return "leyenda"
+
+    @property
+    def atributos(self):
+        datos = [
+            ("FUE", "Fuerza", self.strength)
+            ("DES", "Destreza", self.dexterity)
+            ("CON", "Constitución", self.constitution)
+            ("INT", "Inteligencia", self.intelligence)
+            ("SAB", "Sabiduría", self.wisdom)
+            ("CAR", "Carisma", self.charisma)
+        ]
+
+        resultado = []
+        for abreviatura, nombre, valor in datos:
+            mod = (valor - 10) // 2
+            resultado.append({
+                "abreviatura": abreviatura,
+                "nombre": nombre,
+                "valor": valor
+                "modificador": f"+{mod}" if mod >= 0 else str(mod),
+            })
+        return resultado
 
     def __str__(self):
         return f"{self.name}, {self.race} {self.character_class} de Nv.{self.level} {(self.rango_aventurero)}."
@@ -100,3 +122,21 @@ class Message(models.Model):
 
     def __str__(self):
         return f"Susurro de {self.sender.username} a {self.receiver.username}."
+
+
+class Follow(models.Model):
+    id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
+    follower = models.ForeignKey(User, on_delete = models.CASCADE, related_name="siguiendo")
+    followed =models.ForeignKey(User, on_delete = models.CASCADE, related_name="seguidores")
+    created_at = models.DateTimeField(auto_now_add = True)
+
+    class Meta:
+        unique_together = [["follower", "followed"]]
+
+    def __init__(self):
+        return f"{self.follower.username} sigue a {self.followed.username}."
+
+@receiver(post_save, sender = user)
+def crear_perfil(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.get_or_create(user = instance)

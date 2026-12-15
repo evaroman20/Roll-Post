@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
-from .models import Profile, Character, Post, Like, Message
+from django.contrib.auth.models import User
+from .models import Profile, Character, Post, Like, Message, Follow
 from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -11,6 +12,9 @@ def imagen_a_base64(archivo):
         return None
     datos = base64.b64encode(archivo.read()).decode("utf-8")
     return f"data:{archivo.content_type};base64,{datos}"
+
+def volver(por_defecto = "tablon"):
+    return redirect (por_defecto)
 
 def vista_inicio(request):
     return render(request, "inicio.html")
@@ -29,7 +33,11 @@ def registro(request):
 # VISTA TABLÓN PRINCIPAL (POSTS, LIKES Y COMMENTS)
 
 def vista_tablon(request):
-    post = Post.objects.all().order_by("-created_at")
+    ver = "siguiendo" if request.GET.get("ver") == "siguiendo" and request.user.is_authenticated else "todos"
+    if ver == "siguiendo":
+        posts = Post.objects.filter(user_seguidores_follower = request.user)
+    else:
+        post = Post.objects.all().order_by("-created_at")
     post_form = PostForm(user = request.user) if request.user.is_authenticated else None
     comment_form = CommentForm()
     mis_personajes = Character.objects.filter(user = request.user) if request.user.is_authenticated else []
@@ -38,7 +46,14 @@ def vista_tablon(request):
         "post_form": post_form,
         "comment_form": comment_form,
         "mis personajes": mis_personajes,
+        "ver": ver,
     })
+
+def con_like(request):
+    if not request.user.is_authenticated:
+        return set()
+    return set(Like.objects.filter(user = request.user).values_list("post_id", flat = True))
+
 
 @login_required
 def vista_crear_post(request):
@@ -103,21 +118,43 @@ def crear_comentario(request, id_post):
 
 # VISTAS DE PROFILES
 
+@login_required
+def mi_perfil(request):
+    profile, _ = Profile.objects.get_or_create(user = request.user)
+    return redirect("detalle_profile", id_profile = profile.id)
+
+@login_required
+def toggle_follow(request, id_profile):
+    profile = get_object_or_404(Profile, id = id_profile)
+    if request.method == "POST" and profile.user != request.user:
+        follow, creado = Follow.objects.get_or_create(follower = request.user, followed = profile.user)
+        if not creado:
+            follow.delete()
+        return redirect("detalle_profile", id_profile = profile.id)
+
 def vista_detalle_profile(request, id_profile):
     profile_seleccionado = get_object_or_404(Profile, id = id_profile)
+    es_mio = request.user == profile_seleccionado.user
     character_user = Character.objects.filter(user = profile_seleccionado.user)
-    post_user = Post.objects.filter(user = profile_seleccionado.user).order_by("-id")
+    if not es_mio:
+        character_user = character_user.filter(is_public = True)
+    post_user = Post.objects.filter(user = profile_seleccionado.user).order_by("-created_at")
     return render(request, "profile/detalle.html", {
         "profiles": profile_seleccionado,
         "characters": character_user,
         "posts": post_user,
+        "es_mio": es_mio,
+        "comment_form": CommentForm(),
+        "con_like": con_like,
+        "num_seguidores": profile_seleccionado.user.seguidores.count(),
+        "num_siguiendo": profile_seleccionado.user.siguiendo.count(),
     })
 
 @login_required
 def vista_editar_profile(request, id_profile):
     profile_viejo = get_object_or_404(Profile, id = id_profile, user = request.user)
     if request.method == "POST":
-        form = ProfileForm(request.POST, instance = profile_viejo)
+        form = ProfileForm(request.POST, request.FILES, instance = profile_viejo)
         if form.is_valid():
             profile = form.save(commit = False)
             archivo_subido = request.FILES.get("photo")
@@ -138,6 +175,8 @@ def vista_gremio(request):
 
 def vista_characters(request, id_character):
     character_seleccionado = get_object_or_404(Character, id = id_character)
+    if not character_seleccionado.is_public and character_seleccionado.user != request.user:
+        return redirect("gremio")
     return render(request, "character/detalle.html", {"character": character_seleccionado})
 
 @login_required
@@ -169,9 +208,9 @@ def vista_editar_characters(request, id_character):
                 character.avatar = imagen_a_base64(character_subido)
             character.save()
             return redirect("detalle_character", id_character = character_viejo.id)
-        else:
-            form = CharacterForm(instance = character_viejo)
-        return render(request, "character/formulario.html", {"form": form, "character": character_viejo})
+    else:
+        form = CharacterForm(instance = character_viejo)
+    return render(request, "character/formulario.html", {"form": form, "character": character_viejo})
 
 @login_required
 def borrar_characters(request, id_character):
@@ -187,17 +226,25 @@ def borrar_characters(request, id_character):
 @login_required
 def vista_susurros(request):
     mensajes = Message.objects.filter(Q(sender = request.user) | Q(receiver = request.user)).select_related("sender", "receiver", "sender__profile", "receiver__profile").order_by("-created_at")
+    destinatarios = User.objects.filter(Q(seguidores_follower = request.user) | Q(mensajes_enviados_receiver = request.user)).exclude(id = request.user.id).distinct().order_by("username")
     if request.method == "POST":
-        form = MessageForm(request.POST, user = request.user)
+        form = MessageForm(request.POST, user = request.user, destinatarios = destinatarios)
         if form.is_valid():
             mensaje = form.save(commit = False)
             mensaje.sender = request.user
             mensaje.save()
             return redirect("susurros")
     else:
-        form = MessageForm()
-    return render(request, "message/susurros.html", {"mensajes": mensajes, "form": form})
-
+        inicial = {}
+        stop = destinatarios.filter(usernamen = request.GET.get("stop")).first()
+        if stop:
+            inicial["receiver"] = stop
+        form = MessageForm(user = request.user, destinatarios = destinatarios, inicial = inicial)
+    return render(request, "message/susurros.html", {
+        "mensajes": mensajes,
+        "form": form,
+        "hay_destinatarios": destinatarios.exists()
+    })
 
 
 
