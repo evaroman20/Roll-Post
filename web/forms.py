@@ -1,43 +1,86 @@
 from django import forms
+from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Like, Comment, Message
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
+
+#PROFILE
+
 class ProfileForm(forms.ModelForm):
+    photo = forms.ImageField(required = False, label = "Foto de perfil")
     class Meta:
         model = Profile
-        fields = ["bio", "photo"]
+        fields = ["bio"]
+        labels = {"bio": "Biografía"}
+
+#CHARACTER
 
 class CharacterForm(forms.ModelForm):
+    avatar = forms.ImageField(required = True, label = "Avatar")
     class Meta:
         model = Character
-        fields = ["name", "race", "character_class", "level", "backstory", "avatar", "strength", "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
+        fields = ["name", "race", "character_class", "level", "backstory", "strength", "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
+        labels = {
+            "name": "Nombre del personaje",
+            "race": "Raza",
+            "character_class": "Clase",
+            "level": "Nivel",
+            "backstory": "Trasfondo",
+            "strength": "Fuerza (STR)",
+            "dexterity": "Destreza (DEX)",
+            "constitution": "Constitución (CON)",
+            "wisdom": "Sabiduría (WIS)",
+            "charisma": "Carisma (CHA)", 
+            "intelligence": "Inteligencia (INT)",
+            "is_public": "Visible para la comunidad",
+        }
+
+#POST
 
 class PostForm(forms.ModelForm):
-    image = forms.ImageField(required = False, label = "Imagen (opcional)")
+    image = forms.ImageField(required = False, label = "Imagen")
     class Meta:
         model = Post
         fields = ["content", "character"]
         labels = {
             "content": "Tu mensaje para el tablón",
-            "character": "Personaje del gremio relacionado (opcional)",
+            "character": "Añadir personaje (Opcional)",
         }
 
     def __init__(self, *args, **kwargs):
         user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
-
         if user is not None:
             self.fields["character"].queryset = Character.objects.filter(user = user)
-        
+
+#COMMENT
+
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ["content"]
+        label = {"content": ""}
+        widgets = {"content": forms.TextInput(attrs = {"placeholder": "Escribe un comentario..."})}
+
+#MENSAJES
 
 class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
         fields = ["content", "receiver"]
+        labels = {
+            "content": "Destinatario",
+            "receiver": "Mensaje",
+        }
+
+        def __init__(self, *args, **kwargs):
+            user = kwargs.pop("user", None)
+            super().__init__(*args, **kwargs)
+            if user:
+                self.fields["receiver"].queryset = User.objects.exclude(id = user.id)
+            
+
+#CUSTOM LOGIN FORM
 
 class CustomLoginForm(AuthenticationForm):
     error_messages = {
@@ -45,10 +88,17 @@ class CustomLoginForm(AuthenticationForm):
         "inactive": "Esta cuenta está desactivada.",
     }
 
+#CUSTOM REGISTRO FORM
+
 class CustomRegistroForm(UserCreationForm):
     error_messages = {
         "password_mismatch": "Las contraseñas que escribiste no son iguales",
     }
+
+    class Meta:
+        model = User
+        fields = ["username"]
+        labels = {"username": "Nombre de usuario"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -56,3 +106,9 @@ class CustomRegistroForm(UserCreationForm):
             "unique": "Ese nombre de usuario ya está ocupado",
             "required": "Debes elegir un nombre de usuario",
         }
+
+    def save(self, commit = True):
+        user = super().save(commit = commit)
+        if commit:
+            Profile.objects.get_or_create(user = user)
+        return user

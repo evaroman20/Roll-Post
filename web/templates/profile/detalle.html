@@ -2,7 +2,7 @@
     <h2>Perfil de {{ profile.user.username }}</h2>
 
     {% if profile.photo %}
-        <img src="{{ profile.photo.url }}" alt="Foto de {{ profile.user.username }}" style="max-width: 180px">
+        <img src="{{ profile.photo }}" alt="Foto de {{ profile.user.username }}" style="max-width: 180px">
     {% endif %}
     
     <p><strong>Biografía:</strong> {{ profile.bio|default:"Este aventurero aún no ha escrito su historia." }}</p>
@@ -31,7 +31,7 @@
         <article>
             <p>{{ post.content }}</p>
             {% if post.image %}
-                <img src ="{{ post.image.url }}" alt="Imagen de la publicación" style="max-width: 300px">
+                <img src ="{{ post.image }}" alt="Imagen de la publicación" style="max-width: 300px">
             {% endif %}
         </article>
     {% empty %}

@@ -1,22 +1,29 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Profile, Character, Post, Like, Comment, Message
+from .models import Profile, Character, Post, Like, Message
 from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
 from django.contrib.auth import login
-from django.contrib.auth.decorators import permission_required, login_required
+from django.contrib.auth.decorators import login_required
+import base64
+
+def imagen_a_base64(archivo):
+    if not archivo:
+        return None
+    datos = base64.b64encode(archivo.read()).decode("utf-8")
+    return f"data:{archivo.content_type};base64,{datos}"
 
 def vista_inicio(request):
     return render(request, "inicio.html")
 
 def registro(request):
-  if request.method == "POST":
-    form = CustomRegistroForm(request.POST)
+    if request.method == "POST":
+        form = CustomRegistroForm(request.POST)
     if form.is_valid():
-      user = form.save()
-      login(request, user)
-      return redirect("web")
-  else:
-    form = CustomRegistroForm()
-  return render(request, "registration/registro.html", {"form": form})
+        user = form.save()
+        login(request, user)
+        return redirect("web")
+    else:
+        form = CustomRegistroForm()
+    return render(request, "registration/registro.html", {"form": form})
 
 # VISTA TABLÓN PRINCIPAL (POSTS, LIKES Y COMMENTS)
 
@@ -33,10 +40,13 @@ def vista_tablon(request):
 @login_required
 def vista_crear_post(request):
     if request.method == "POST":
-        form = PostForm(request.POST, user = request.user)
+        form = PostForm(request.POST, request.FILES, user = request.user)
         if form.is_valid():
             post = form.save(commit = False)
             post.user = request.user
+            archivo_subido = request.FILES.get("image")
+            if archivo_subido:
+                post.image = imagen_a_base64(archivo_subido)
             post.save()
             return redirect("tablon")
     else:
@@ -49,7 +59,11 @@ def vista_editar_post(request, id_post):
     if request.method == "POST":
         form = PostForm(request.POST, instance = post_viejo, user = request.user)
         if form.is_valid():
-            form.save()
+            post = form.save(commit = False)
+            archivo_subido = request.FILES.get("image")
+            if archivo_subido:
+                post.image = imagen_a_base64(archivo_subido)
+            post.save()
             return redirect("tablon")
     else:
         form = PostForm(instance = post_viejo, user = request.user)
@@ -100,16 +114,20 @@ def vista_detalle_profile(request, id_profile):
 def vista_editar_profile(request, id_profile):
     profile_viejo = get_object_or_404(Profile, id = id_profile, user = request.user)
     if request.method == "POST":
-       form = ProfileForm(request.POST, instance = profile_viejo)
-       if form.is_valid():
-          form.save()
-          return redirect("detalle_profile", id_profile = profile_viejo.id)
+        form = ProfileForm(request.POST, instance = profile_viejo)
+        if form.is_valid():
+            profile = form.save(commit = False)
+            archivo_subido = request.FILES.get("photo")
+            if archivo_subido:
+                profile.photo = imagen_a_base64(archivo_subido)
+            profile.save()
+        return redirect("detalle_profile", id_profile = profile_viejo.id)
     else:
-       form = ProfileForm(instance = profile_viejo)
+        form = ProfileForm(instance = profile_viejo)
     return render(request, "profile/formulario.html", {"form": form})
 
 
-# VISTAS DE CHARACTERS
+# VISTAS DE GREMIO/CHARACTERS
 
 def vista_gremio(request):
     characters = Character.objects.filter(is_public = True).order_by("-level")
@@ -122,14 +140,17 @@ def vista_characters(request, id_character):
 @login_required
 def vista_crear_characters(request):
     if request.method == "POST":
-      form = CharacterForm(request.POST)
-      if form.is_valid():
+        form = CharacterForm(request.POST)
+        if form.is_valid():
             character = form.save(commit = False)
             character.user = request.user
+            character_subido = request.FILES.get("avatar")
+            if character_subido:
+                character.avatar = imagen_a_base64(character_subido)
             character.save()
             return redirect("gremio")
     else:
-         form = CharacterForm()
+        form = CharacterForm()
     return render(request, "character/formulario.html", {"form": form})
 
 
@@ -139,7 +160,11 @@ def vista_editar_characters(request, id_character):
     if request.method == "POST":
         form = CharacterForm(request.POST, instance = character_viejo)
         if form.is_valid():
-            form.save()
+            character = form.save(commit = False)
+            character_subido = request.FILES.get("avatar")
+            if character_subido:
+                character.avatar = imagen_a_base64(character_subido)
+            character.save()
             return redirect("detalle_character", id_character = character_viejo.id)
         else:
             form = CharacterForm(instance = character_viejo)
@@ -158,9 +183,9 @@ def borrar_characters(request, id_character):
 
 @login_required
 def vista_susurros(request):
-    mensajes = Message.objects.filter(sender=request.user, receiver=request.user).order_by("-created_at")
+    mensajes = Message.objects.filter(sender = request.user, receiver = request.user).order_by("-created_at")
     if request.method == "POST":
-        form = MessageForm(request.POST)
+        form = MessageForm(request.POST, user = request.user)
         if form.is_valid():
             mensaje = form.save(commit = False)
             mensaje.sender = request.user

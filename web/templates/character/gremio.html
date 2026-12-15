@@ -14,7 +14,7 @@
         {% for char in characters %}
             <article>
                 {% if char.avatar %}
-                    <img src="{{ char.avatar.url }}" alt="{{ char.name }}" style="max-width: 150px;">
+                    <img src="{{ char.avatar }}" alt="{{ char.name }}" style="max-width: 150px;">
                 {% endif %}
 
                 <h3>

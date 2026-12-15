@@ -32,7 +32,7 @@
                 <p>{{ post.content }}</p>
 
                 {% if post.image %}
-                    <img src="{{ post.image.url }}" alt="Imagen de la crónica" style="max-width: 400px;">
+                    <img src="{{ post.image }}" alt="Imagen de la crónica" style="max-width: 400px;">
                 {% endif %}
 
                 <form action="{% url 'toggle_like' post.id %}" method="post">
