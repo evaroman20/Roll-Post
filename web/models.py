@@ -28,7 +28,7 @@ class Character(models.Model):
     charisma = models.IntegerField(default = 10)
     intelligence = models.IntegerField(default = 10)
     is_public = models.BooleanField(default = True)
-    created_at = models.DateTimeField(auto_now = True)
+    created_at = models.DateTimeField(auto_now_add = True)
 
     @property
     def rango_aventurero(self):
@@ -40,6 +40,16 @@ class Character(models.Model):
             return "Terror de Mazmorras"
         return "Leyenda del Crítico"
 
+    @property
+    def rango_css(self):
+        if self.level < 5:
+            return "goblin"
+        elif self.level < 10:
+            return "rata"
+        elif self.level < 15:
+            return "terror"
+        return "leyenda"
+
     def __str__(self):
         return f"{self.name}, {self.race} {self.character_class} de Nv.{self.level} {(self.rango_aventurero)}."
 
@@ -47,12 +57,12 @@ class Post(models.Model):
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
     content = models.TextField(blank = True, default = "")
     image = models.TextField(blank = True, null = True)
-    created_at = models.DateTimeField(auto_now = True)
+    created_at = models.DateTimeField(auto_now_add = True)
     user = models.ForeignKey(User, on_delete = models.CASCADE)
     character = models.ForeignKey(Character, on_delete = models.SET_NULL, null = True, blank = True)
 
     def __str__(self):
-        return f"Crónica de {self.user.username} ({self.date.strftime("%d/%m/%Y")})."
+        return f"Crónica de {self.user.username} ({self.created_at:%d/%m/%Y})."
 
     @property
     def total_likes(self):
@@ -69,20 +79,22 @@ class Like(models.Model):
     def __str__(self):
         return f"Inspiración de {self.user.username} en {self.post.id}."
 
+
 class Comment(models.Model):
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
     content = models.TextField(blank = True, default = "")
-    created_at = models.DateTimeField(auto_now = True)
+    created_at = models.DateTimeField(auto_now_add = True)
     post = models.ForeignKey(Post, on_delete = models.CASCADE)
     user = models.ForeignKey(User, on_delete = models.CASCADE)
 
     def __str__(self):
         return f"Comentario de {self.user.username} en {self.post.id}."
 
+
 class Message(models.Model):
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
     content = models.TextField(blank = True, default = "")
-    created_at = models.DateTimeField(auto_now = True)
+    created_at = models.DateTimeField(auto_now_add = True)
     sender = models.ForeignKey(User, on_delete = models.CASCADE, related_name="mensajes_enviados")
     receiver = models.ForeignKey(User, on_delete = models.CASCADE, related_name="mensajes_recibidos")
 
