@@ -22,10 +22,10 @@ def vista_inicio(request):
 def registro(request):
     if request.method == "POST":
         form = CustomRegistroForm(request.POST)
-    if form.is_valid():
-        user = form.save()
-        login(request, user)
-        return redirect("web")
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("web")
     else:
         form = CustomRegistroForm()
     return render(request, "registration/registro.html", {"form": form})
@@ -35,7 +35,7 @@ def registro(request):
 def vista_tablon(request):
     ver = "siguiendo" if request.GET.get("ver") == "siguiendo" and request.user.is_authenticated else "todos"
     if ver == "siguiendo":
-        posts = Post.objects.filter(user_seguidores_follower = request.user)
+        post = Post.objects.filter(user_seguidores_follower = request.user)
     else:
         post = Post.objects.all().order_by("-created_at")
     post_form = PostForm(user = request.user) if request.user.is_authenticated else None
@@ -135,6 +135,7 @@ def toggle_follow(request, id_profile):
 def vista_detalle_profile(request, id_profile):
     profile_seleccionado = get_object_or_404(Profile, id = id_profile)
     es_mio = request.user == profile_seleccionado.user
+    lo_sigo = (request.user.is_authenticated and not es_mio and Follow.objects.filter(follower = request.user, followed = profile_seleccionado.user).exists())
     character_user = Character.objects.filter(user = profile_seleccionado.user)
     if not es_mio:
         character_user = character_user.filter(is_public = True)
@@ -144,6 +145,7 @@ def vista_detalle_profile(request, id_profile):
         "characters": character_user,
         "posts": post_user,
         "es_mio": es_mio,
+        "lo_sigo": lo_sigo,
         "comment_form": CommentForm(),
         "con_like": con_like,
         "num_seguidores": profile_seleccionado.user.seguidores.count(),
@@ -226,7 +228,7 @@ def borrar_characters(request, id_character):
 @login_required
 def vista_susurros(request):
     mensajes = Message.objects.filter(Q(sender = request.user) | Q(receiver = request.user)).select_related("sender", "receiver", "sender__profile", "receiver__profile").order_by("-created_at")
-    destinatarios = User.objects.filter(Q(seguidores_follower = request.user) | Q(mensajes_enviados_receiver = request.user)).exclude(id = request.user.id).distinct().order_by("username")
+    destinatarios = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados_receiver = request.user)).exclude(id = request.user.id).distinct().order_by("username")
     if request.method == "POST":
         form = MessageForm(request.POST, user = request.user, destinatarios = destinatarios)
         if form.is_valid():

@@ -133,5 +133,5 @@ class Follow(models.Model):
     class Meta:
         unique_together = [["follower", "followed"]]
 
-    def __init__(self):
+    def __str__(self):
         return f"{self.follower.username} sigue a {self.followed.username}."
