@@ -22,7 +22,7 @@
                 <li>
                     <form action="{% url 'logout' %}" method="post">
                         {% csrf_token %}
-                        <button type="submit">Cerrar sesión</button>
+                        <button class="btn" type="submit">Cerrar sesión</button>
                     </form>
                 </li>
             {% else %}
