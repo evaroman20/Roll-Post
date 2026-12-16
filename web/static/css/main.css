@@ -89,6 +89,7 @@ main{
     padding: 1.5rem 1rem 3rem;
 }
 
+button,
 .btn {
     display: inline-block;
     background: #A6CF8A;
@@ -116,6 +117,34 @@ nav button {
     background: transparent;
     color: #ECE4D3;
     border: 1px solid rgba(236, 228, 211, 0.35);
+}
+
+.btn-secundario:hover {
+    background: rgba(236, 228, 211, 0.08);
+    color: #ECE4D3;
+}
+
+.btn-like {
+    background: transparent;
+    color: #A6CF8A;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid #A6CF8A;
+    font-size: 13px;
+    border-radius: 20px;
+}
+
+.btn-like:hover {
+    background: #A6CF8A;
+    color: #1E2B16;
+}
+
+.btn-peligro {
+    background: #D2525A;
+    color: #ffffff;
+}
+
+.btn-peligro:hover {
+    color: #ffffff;
 }
 
 .tarjeta{
@@ -197,6 +226,10 @@ select::placeholder {
     margin-bottom: 1.2rem;
 }
 
+.cabecera-seccion h2 {
+    margin-top: 0;
+}
+
 .badge-rango {
     display: inline-block;
     border: 1px solid #A6CF8A;
@@ -241,6 +274,12 @@ select::placeholder {
     margin-top: 0.5rem;
 }
 
+.pie-post form {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
 .caja-comentarios {
     margin-top: 0.9rem;
     padding-top: 0.8rem;
@@ -268,17 +307,6 @@ select::placeholder {
     border-radius: 8px;
     padding: 1.2rem;
     margin-bottom: 1.2rem;
-}
-
-.btn-like {
-    background: transparent;
-    color: #A6CF8A;
-    border: 1px solid #A6CF8A;
-    padding: 0.25rem 0.7rem;
-    font-family: inherit;
-    font-size: 13px;
-    border-radius: 20px;
-    cursor: pointer;
 }
 
 .grid-gremio {
@@ -324,3 +352,22 @@ select::placeholder {
 .avatar-rata { background: #A4663F; }
 .avatar-terror { background: #7D5C73; }
 .avatar-leyenda { background: #4F7F7A; }
+
+form.caja-form {
+    background: #47484B;
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin-bottom: 1.2rem;
+}
+
+form p {
+    margin-bottom: 0.9rem;
+}
+
+form label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+    color: #ECE4D3;
+}
