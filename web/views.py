@@ -130,7 +130,7 @@ def toggle_follow(request, id_profile):
         follow, creado = Follow.objects.get_or_create(follower = request.user, followed = profile.user)
         if not creado:
             follow.delete()
-        return redirect("detalle_profile", id_profile = profile.id)
+    return redirect("detalle_profile", id_profile = profile.id)
 
 def vista_detalle_profile(request, id_profile):
     profile_seleccionado = get_object_or_404(Profile, id = id_profile)
@@ -163,7 +163,7 @@ def vista_editar_profile(request, id_profile):
             if archivo_subido:
                 profile.photo = imagen_a_base64(archivo_subido)
             profile.save()
-        return redirect("detalle_profile", id_profile = profile_viejo.id)
+            return redirect("detalle_profile", id_profile = profile_viejo.id)
     else:
         form = ProfileForm(instance = profile_viejo)
     return render(request, "profile/formulario.html", {"form": form})
@@ -245,7 +245,7 @@ def vista_susurros(request):
     return render(request, "message/susurros.html", {
         "mensajes": mensajes,
         "form": form,
-        "hay_destinatarios": destinatarios.exists()
+        "hay_destinatarios": destinatarios.exists(),
     })
 
 
