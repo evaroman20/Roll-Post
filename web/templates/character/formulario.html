@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <h2>Ficha de personaje</h2>
+    <form class="caja-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Guardar personaje</button>
+        <button type="button" onclick="window.history.back();" class="btn btn-secundario">Cancelar</button>
+    </form>
+{% endblock %}

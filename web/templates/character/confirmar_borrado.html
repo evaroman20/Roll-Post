@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+
+    <div class="tarjeta">
+        <h2>¿Seguro que quieres eliminar este personaje?</h2>
+        <p class="meta-suave">Esta acción no se puede deshacer.</p>
+        <form method="post", style="display: flex; gap: 0.6rem;">
+            {% csrf_token %}
+            <button type="submit" class="btn-peligro">Sí, borrar</button>
+            <button type="button" onclick="window.history.back();" class="btn btn-secundario">Cancelar</button>
+        </form>
+    </div>
+{% endblock %}

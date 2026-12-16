@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <p><a href="{% url 'gremio' %}">Volver al Gremio</a></p>
+    
+    <div class="tarjeta">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div class="avatar-circulo {% if character.level <= 4 %}avatar-goblin{% elif character.level <= 9 %}avatar-rata{% elif character.level <= 14 %}avatar-terror{% else %}avatar-leyenda{% endif %}" style="margin: 0;">
+                {% if charcater.avatar %}
+                    <img src="{{ character.avatar }}" alt="{{ character.name }}">
+                {% else %}
+                    {{ character.name|slice:":1"|upper }}
+                {% endif %}
+            </div>
+            <div>
+                <h2 style="margin-bottom: 0.2rem;">{{ charcater.name }}</h2>
+                <div class="meta-suave">
+                    {{ character.race }} · {{ character.character_class }} · Nivel {{ character.level }}
+                    <span class="meta-suave">
+                        {% if character.level <= 4 %}Carne de Goblin
+                        {% if character.level <= 9 %}Cazarratas de Taberna
+                        {% if character.level <= 14 %}Terror de Mazmorras
+                        {% else %}Leyenda del Crítico
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-gremio" style="margin: 1rem 0;">
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>STR</b><br>{{ charcater.strength }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>DEX</b><br>{{ charcater.dexterity }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CON</b><br>{{ charcater.constitution }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>INT</b><br>{{ charcater.intelligence }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>WIS</b><br>{{ charcater.wisdom }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CHA</b><br>{{ charcater.charisma }}</div>
+        </div>
+
+        {% if character.backstory %}
+            <h3>Trasfonfo</h3>
+            <p class="contenido-post">{{ character.backstory|linebreaksbr }}</p>
+        {% endif %}
+
+        <p class="meta-suave">
+            Creado por
+            {% if character.user.profile %}
+                <a href="{% url 'detalle_profile' character.user.profile.id %}">{{ character.user.username }}</a>
+            {% else %}
+                {% character.user.username %}
+            {% endif %}
+        </p>
+
+        {% if character.user == user %}
+            <div style="margin-top: 1rem; display: flex; gap: 0.6rem;">
+                <a href="{% url 'editar_character' character.id %}" class="btn">Editar ficha</a>
+                <a href="{% url 'borrar_character' character.id %}" class="btn btn-peligro">Eliminar ficha</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
