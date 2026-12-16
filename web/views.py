@@ -153,8 +153,8 @@ def vista_detalle_profile(request, id_profile):
     })
 
 @login_required
-def vista_editar_profile(request, id_profile):
-    profile_viejo = get_object_or_404(Profile, id = id_profile, user = request.user)
+def vista_editar_profile(request):
+    profile_viejo = get_object_or_404(Profile, user = request.user)
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance = profile_viejo)
         if form.is_valid():

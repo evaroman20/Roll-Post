@@ -12,7 +12,7 @@
                 </div>
                 <div>
                     <h2 style="margin-bottom: 0.2rem;">{{ profile.user.username }}</h2>
-                    <p class="meta-suave" style="margin-bottom: 0.4rem;">{{ profile.bio|default: "Sin biografía todavía." }}</p>
+                    <p class="meta-suave" style="margin-bottom: 0.4rem;">{{ profile.bio|default:"Sin biografía todavía." }}</p>
                     <div class="meta-suave">
                         <b>{{ num_seguidores }}</b> seguidores · <b>{{ num_siguiendo }}</b> siguiendo
                     </div>
@@ -21,10 +21,10 @@
 
             <div style="display: flex; gap: 0.5rem; align-items: center;">
                 {% if es_mio %}
-                    <a href="{% url 'editar_profile' profile.id %}" class="btn">Editar perfil</a>
+                    <a href="{% url 'editar_profile' %}" class="btn">Editar perfil</a>
                 {% elif user.is_authenticated %}
                     <form action="{% url 'toggle_follow' profile.id %}" method="post" style="margin: 0; padding: 0; background: transparent;">
-                        {% crsf_token %}
+                        {% csrf_token %}
                         {% if lo_sigo %}
                             <button type="submit" class="btn btn-secundario">Siguiendo</button>
                         {% else %}
@@ -37,11 +37,11 @@
         </div>
     </div>
 
-    <h3>Personajes en el Gremio ({{ character.count }})</h3>
+    <h3>Personajes en el Gremio</h3>
     <div class="grid-gremio" style="margin-bottom: 1.5rem;">
         {% for char in characters %}
             <article class="tarjeta-personaje">
-                <b><a href="{% url 'character' char.id %" style="color: #ECE4D3;">{{ char.name }}</a></b>
+                <b><a href="{% url 'character' char.id %}" style="color: #ECE4D3;">{{ char.name }}</a></b>
                 <div class="meta-suave">{{ char.race }} · {{ char.character_class }} · {{ char.level }}</div>
             </article>
         {% empty %}

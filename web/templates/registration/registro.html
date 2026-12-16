@@ -2,7 +2,7 @@
 {% block  dinamic_content %}
     <h2>Unirse a la taberna</h2>
     <form class="caja-form" method="post">
-        {% crsf_token %}
+        {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Crear cuenta</button>
     </form>

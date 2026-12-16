@@ -11,7 +11,7 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'roll_&_post_core.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'roll_and_post_core.settings')
 
 application = get_wsgi_application()
 app = application
