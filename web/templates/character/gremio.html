@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <div class="cabecera-seccion">
+        <h2>Gremio de Aventureros</h2>
+        {% if user.is_authenticated %}
+            <a href="{% url 'crear_character' %}" class="btn">+ Nuevo personaje</a>
+        {% endif %}
+    </div>
+
+    <div class="grid-gremio">
+        {% for char in characters %}
+            <article class="tarjeta-personaje">
+                <div class="avatar-circulo {% if char.level <= 4 %}avatar-goblin{% elif char.level <= 9 %}avatar-rata{% elif char.level <= 14 %}avatar-terror{% else %}avatar-leyenda{% endif %}">
+                    {% if char.avatar %}
+                        <img src="{{ char.avatar }}" alt="{{ char.name }}">
+                    {% else %}
+                        {{ char.name|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+
+                <b><a href="{% url 'character' char.id %}" style="color: #ECE4D3;">{{ char.name }}</a></b>
+                <div class="meta-suave">{{ char.race }} · {{char.character_class}} · nv {{ char.level }}</div>
+                <span class="badge-rango" style="margin-top: 0.4rem">
+                    {% if char.level <= 4 %}Carne de Goblin
+                    {% elif char.level <= 9 %}Cazarratas de Taberna
+                    {% elif char.level <= 14 %}Terror de Mazmorras
+                    {% else  %}Leyenda del Crítico{% endif %}
+                </span>
+            </article>
+        {% empty %}
+            <div class="tarjeta" style="grid-column: 1 / -1;">
+                <p class="meta-suave">No hay aventureros inscritos en el gremio todavía.</p>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
