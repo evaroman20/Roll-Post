@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Roll & Post</title>
+    <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <header>
+        <h1><a href="{% url 'web' %}">Roll & Post</a></h1>
+        <nav>
+            <ul>
+                <li><a href="{% url 'tablon' %}">Tablón</a></li>
+                <li><a href="{% url 'gremio' %}">Gremio</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'susurros' %}">Susurros</a></li>
+                    {% if user.profile %}
+                        <li><a href="{% url 'detalle_profile' user.profile.id %}">Mi Perfil</a></li>
+                    {% endif %}
+                <li>
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit">Cerrar sesión</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{% url 'login' %}">Entrar</a></li>
+                <li><a href="{% url 'registro' %}" class="btn">Unirse</a></li>
+            {% endif %}
+            </ul>
+        </nav>
+        {% if user.is_authenticated %}
+            <p class="saludo-usuario">Hola, {{user.username}}!</p>
+        {% endif %}
+    </header>
+
+    <main>
+        {% block dinamic_content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        Roll & Post. Proyecto final para 20 Natural.
+    </footer>
+</body>
+</html>

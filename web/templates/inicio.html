@@ -1,1 +1,14 @@
-
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <div class="tarjeta" style="text-align: center; padding: 2.5rem 1.5rem;">
+        <h2>Bienvenido a Roll & Post</h2>
+        <p class="meta-suave" style="max-width: 520px; margin: 0.6rem auto 1.4rem;">
+            La red social donde los aventureros comparten sus crónicas, sus 
+            personajes y conocen a otros aventureros.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap;">
+            <a href="{% url 'tablon' %}" class="btn">Ir al Tablón</a>
+            <a href="{% url 'gremio' %}" class="btn btn-secundario">Explorar el Gremio</a>
+        </div>
+    </div>
+{% endblock %}
