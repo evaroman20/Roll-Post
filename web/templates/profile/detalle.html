@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block  dinamic_content %}
+    <div class="tarjeta">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div style="display: felx; align-items: center; gap: 1rem;">
+                <div class="avatar-circulo" style="margin: 0;">
+                    {% if profile.photo %}
+                        <img src="{{ profile.photo }}" alt="{{ profile.user.username }}">
+                    {% else %}
+                        {{ profile.user.username|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+                <div>
+                    <h2 style="margin-bottom: 0.2rem;">{{ profile.user.username }}</h2>
+                    <p class="meta-suave" style="margin-bottom: 0.4rem;">{{ profile.bio|default: "Sin biografía todavía." }}</p>
+                    <div class="meta-suave">
+                        <b>{{ num_seguidores }}</b> seguidores · <b>{{ num_siguiendo }}</b> siguiendo
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                {% if es_mio %}
+                    <a href="{% url 'editar_profile' profile.id %}" class="btn">Editar perfil</a>
+                {% elif user.is_authenticated %}
+                    <form action="{% url 'toggle_follow' profile.id %}" method="post" style="margin: 0; padding: 0; background: transparent;">
+                        {% crsf_token %}
+                        {% if lo_sigo %}
+                            <button type="submit" class="btn btn-secundario">Siguiendo</button>
+                        {% else %}
+                            <button type="submit" class="btn">Seguir</button>
+                        {% endif %}
+                    </form>
+                    <a href="{% url 'susurros' %}?stop={{ profile.user.username }}" class="btn btn-secundario">Susurrar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <h3>Personajes en el Gremio ({{ character.count }})</h3>
+    <div class="grid-gremio" style="margin-bottom: 1.5rem;">
+        {% for char in characters %}
+            <article class="tarjeta-personaje">
+                <b><a href="{% url 'character' char.id %" style="color: #ECE4D3;">{{ char.name }}</a></b>
+                <div class="meta-suave">{{ char.race }} · {{ char.character_class }} · {{ char.level }}</div>
+            </article>
+        {% empty %}
+            <p class="meta-suave">No tiene personajes aún.</p>
+        {% endfor %}
+    </div>
+
+    <h3>Crónicas publicadas ({{ posts.count }})</h3>
+    {% for post in posts %}
+        <article class="tarjeta">
+            <div class="contenido-post">{{ post.content|linebreaksbr }}</div>
+            {% if post.image %}
+                <img src="{{ post.image }}" alt="Imagen" class="iamgen-post">
+            {% endif %}
+        </article>
+    {% empty %}
+        <p class="meta-suave">No ha publicado crónicas todavía.</p>
+    {% endfor %}
+{% endblock %}
