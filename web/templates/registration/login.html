@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block  dinamic_content %}
+    <h2>Acceder a Roll & Post</h2>
+    <form class="caja-form" method="post">
+        {% crsf_token %}
+        {{ form.as_p }}
+        <button type="submit">Entrar</button>
+    </form>
+{% endblock %}
