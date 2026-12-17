@@ -5,33 +5,34 @@
     <div class="tarjeta">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem;">
             <div class="avatar-circulo {% if character.level <= 4 %}avatar-goblin{% elif character.level <= 9 %}avatar-rata{% elif character.level <= 14 %}avatar-terror{% else %}avatar-leyenda{% endif %}" style="margin: 0;">
-                {% if charcater.avatar %}
+                {% if character.avatar %}
                     <img src="{{ character.avatar }}" alt="{{ character.name }}">
                 {% else %}
                     {{ character.name|slice:":1"|upper }}
                 {% endif %}
             </div>
             <div>
-                <h2 style="margin-bottom: 0.2rem;">{{ charcater.name }}</h2>
+                <h2 style="margin-bottom: 0.2rem;">{{ character.name }}</h2>
                 <div class="meta-suave">
                     {{ character.race }} · {{ character.character_class }} · Nivel {{ character.level }}
                     <span class="meta-suave">
                         {% if character.level <= 4 %}Carne de Goblin
-                        {% if character.level <= 9 %}Cazarratas de Taberna
-                        {% if character.level <= 14 %}Terror de Mazmorras
+                        {% elif character.level <= 9 %}Cazarratas de Taberna
+                        {% elif character.level <= 14 %}Terror de Mazmorras
                         {% else %}Leyenda del Crítico
+                        {% endif %}
                     </span>
                 </div>
             </div>
         </div>
 
         <div class="grid-gremio" style="margin: 1rem 0;">
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>STR</b><br>{{ charcater.strength }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>DEX</b><br>{{ charcater.dexterity }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CON</b><br>{{ charcater.constitution }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>INT</b><br>{{ charcater.intelligence }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>WIS</b><br>{{ charcater.wisdom }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CHA</b><br>{{ charcater.charisma }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>STR</b><br>{{ character.strength }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>DEX</b><br>{{ character.dexterity }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CON</b><br>{{ character.constitution }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>INT</b><br>{{ character.intelligence }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>WIS</b><br>{{ character.wisdom }}</div>
+            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CHA</b><br>{{ character.charisma }}</div>
         </div>
 
         {% if character.backstory %}
@@ -43,8 +44,6 @@
             Creado por
             {% if character.user.profile %}
                 <a href="{% url 'detalle_profile' character.user.profile.id %}">{{ character.user.username }}</a>
-            {% else %}
-                {% character.user.username %}
             {% endif %}
         </p>
 
