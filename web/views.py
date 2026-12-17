@@ -159,7 +159,7 @@ def vista_detalle_profile(request, id_profile):
         character_user = character_user.filter(is_public = True)
     post_user = Post.objects.filter(user = profile_seleccionado.user).order_by("-created_at")
     return render(request, "profile/detalle.html", {
-        "profiles": profile_seleccionado,
+        "profile": profile_seleccionado,
         "characters": character_user,
         "posts": post_user,
         "es_mio": es_mio,

@@ -2,7 +2,7 @@
 {% block  dinamic_content %}
     <div class="tarjeta">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
-            <div style="display: felx; align-items: center; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
                 <div class="avatar-circulo" style="margin: 0;">
                     {% if profile.photo %}
                         <img src="{{ profile.photo }}" alt="{{ profile.user.username }}">
@@ -54,7 +54,7 @@
         <article class="tarjeta">
             <div class="contenido-post">{{ post.content|linebreaksbr }}</div>
             {% if post.image %}
-                <img src="{{ post.image }}" alt="Imagen" class="iamgen-post">
+                <img src="{{ post.image }}" alt="Imagen" class="imagen-post">
             {% endif %}
         </article>
     {% empty %}
