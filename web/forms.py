@@ -80,8 +80,8 @@ class MessageForm(forms.ModelForm):
         model = Message
         fields = ["content", "receiver"]
         labels = {
-            "content": "Destinatario",
-            "receiver": "Mensaje",
+            "content": "Mensaje",
+            "receiver": "Destinatario",
         }
         widgets = {"content": forms.Textarea(attrs = {"rows": 4, "placeholder": "Escribe en voz baja…"})}
 
