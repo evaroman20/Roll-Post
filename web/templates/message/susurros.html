@@ -1,3 +1,34 @@
-#falta por escribir susurros.
-#no sale la biografia cuando la escribo.
-#ver como sale en vercel.
+{% extends 'base.html' %}
+{% block dinamic_content %}
+    <h2>Nuevo susurro</h2>
+    {% if hay_destinatarios %}
+        <form class="caja-form" method="post">
+            {% csrf_token %}
+            {{ form.as.p }}
+            <button type="submit" class="btn">Enviar</button>
+        </form>
+    {% else %}
+        <div class="tarjeta">
+            <p class="meta-suave" style="margin: 0;">Aún no sigues a ningún aventurero.</p>
+        </div>
+    {% endif %}
+
+    <h3>Historial de susurros</h3>
+    {% for message in mensajes %}
+        <article class="tarjeta">
+            <div class="tarjeta-cabecera">
+                <div>
+                    <b>{{ message.sender.username }}</b>
+                    <span class="meta-suave">{{ message.receiver.username }}</span>
+                </div>
+                <span class="meta-suave">{{ message.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            <p style="margin: 0;">{{ message.content }}</p>
+        </article>
+    {% empty %}
+        <div class="tarjeta">
+            <p class="meta-suave">Aún no hay susurros.</p>
+        </div>
+    {% endfor %}
+{% endblock %}
+
