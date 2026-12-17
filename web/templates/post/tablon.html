@@ -9,6 +9,35 @@
     </div>
 
     {% if user.is_authenticated %}
+        <div class="buscador">
+            <form method="GET" action="">
+                <input type="hidden" name="ver" value="{{ ver }}">
+                <input type="text" name="q" value="{{ query }}" placeholder="Buscar aventureros">
+                <button type="submit" class="btn">Buscar</button>
+                {% if query %}
+                    <a href="{% url 'tablon' %}?ver={{ ver }}">Limpiar</a>
+                {% endif %}
+            </form>
+        
+            {% if query %}
+                <div class="resultados-busqueda">
+                    {% for usuario in usuarios_encontrados %}
+                        <div class="usuario_resultado">
+                            <strong>@{{ usuario.username }}</strong>
+                            {% if usuario.profile %}
+                                <a href="{% url 'detalle_profile' usuario.profile.id %}">Ver perfil</a>
+                            {% endif %}
+                            <a href="{% url 'susurros' %}?stop={{ usuario.username }}">Susurrar</a>
+                        </div>
+                    {% empty %}
+                        <p>No se encontraron aventureros.</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
         <form id="nueva-cronica" class="caja-form" action="{% url 'crear_post' %}" method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {{ post_form.as_p }}

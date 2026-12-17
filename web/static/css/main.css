@@ -371,3 +371,67 @@ form label {
     margin-bottom: 0.3rem;
     color: #ECE4D3;
 }
+
+.buscador {
+    margin-bottom: 1.2rem;
+}
+
+.buscador form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+.buscador input[type="text"] {
+    flex: 1;
+    min-width: 108px;
+}
+
+.buscador form a {
+    font-size: 13px;
+    color: #B8AE9B;
+    padding: 0.4rem 0.6rem;
+}
+
+.buscador form a:hover {
+    color: #ECE4D3;
+}
+
+.resultados-busqueda {
+    background: #47484B;
+    border: 1px solid rgba(236, 228, 211, 0.14);
+    border-radius: 8px;
+    padding: 0.08rem 1rem;
+    margin-top: 0.6rem;
+}
+
+.resultados-busqueda p {
+    margin: 0;
+    font-size: 14px;
+    color: ;
+}
+
+.usuario_resultado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.08rem;
+    padding: 0.5rem 0;
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.usuario_resultado a {
+    font-size: 13px;
+}
+
+.usuario_resultado strong {
+    flex: 1;
+    min-width: 120px;
+    color: #B8AE9B;
+}

@@ -44,8 +44,8 @@ urlpatterns = [
     path("post/<uuid:id_post>/comentar/", views.crear_comentario, name = "crear_comentario"),
 
     path("gremio/", views.vista_gremio, name = "gremio"),
-    path("personaje/<uuid:id_character>/", views.vista_characters, name = "character"),
     path("personaje/nuevo/", views.vista_crear_characters, name = "crear_character"),
+    path("personaje/<uuid:id_character>/", views.vista_characters, name = "character"),
     path("personaje/<uuid:id_character>/editar/", views.vista_editar_characters, name = "editar_character"),
     path("personaje/<uuid:id_character>/borrar/", views.borrar_characters, name = "borrar_character"),
 

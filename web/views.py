@@ -35,7 +35,7 @@ def registro(request):
 def vista_tablon(request):
     ver = "siguiendo" if request.GET.get("ver") == "siguiendo" and request.user.is_authenticated else "todos"
     if ver == "siguiendo":
-        post = Post.objects.filter(user__seguidores__follower = request.user)
+        post = Post.objects.filter(user__seguidores__follower = request.user).order_by("-created_at")
     else:
         post = Post.objects.all().order_by("-created_at")
     query = request.GET.get("q", "").strip()
@@ -51,7 +51,7 @@ def vista_tablon(request):
         "posts": post,
         "post_form": post_form,
         "comment_form": comment_form,
-        "mis personajes": mis_personajes,
+        "mis_personajes": mis_personajes,
         "ver": ver,
         "query": query,
         "usuarios_encontrados": usuarios_encontrados,
