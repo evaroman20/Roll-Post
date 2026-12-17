@@ -55,4 +55,6 @@ urlpatterns = [
     path("perfil/<uuid:id_profile>/seguir", views.toggle_follow, name = "toggle_follow"),
 
     path("mensajes/", views.vista_susurros, name = "susurros"),
+
+    path("buscar/", views.busqueda, name="busqueda"),
 ]

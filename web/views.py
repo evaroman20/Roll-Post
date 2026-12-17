@@ -53,9 +53,19 @@ def vista_tablon(request):
         "comment_form": comment_form,
         "mis_personajes": mis_personajes,
         "ver": ver,
-        "query": query,
-        "usuarios_encontrados": usuarios_encontrados,
     })
+
+@login_required
+def busqueda(request):
+    query = request.GET.get("q", "").strip()
+    usuarios_encontrados = []
+    if query: 
+        usuarios_encontrados = User.objects.filter(username__icontains = query).exclude(id = request.user.id).select_related("profile")
+    return render(request, "buscar/buscar.html", {
+        "usuarios_encontrados": usuarios_encontrados,
+        "query": query,
+    })
+
 
 def con_like(request):
     if not request.user.is_authenticated:

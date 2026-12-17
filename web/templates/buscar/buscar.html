@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block dinamic_content %}
+<h2>Buscar Aventureros</h2>
+    <form method="GET" action="{% url 'busqueda' %}">
+        <input type="text" name="q" value="{{ query }}" placeholder="Buscar aventureros">
+        <button type="submit" class="btn">Buscar</button>
+    </form>
+        
+    <div>
+        <h3>Resultados para {{ query }}:</h3>
+        <ul>
+            {% for usuario in usuarios_encontrados %}
+                <li>
+                    <strong>@{{ usuario.username }}</strong>
+                </li>
+            {% empty %}
+                <p>No se encontraron aventureros.</p>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
