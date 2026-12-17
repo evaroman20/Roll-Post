@@ -26,7 +26,7 @@
                             como <a href="{% url 'character' post.character.id %}">{{ post.character.name }}</a>,
                             {{ post.character.race }} {{ post.character.character_class }}
                         </span>
-                        <span class="badge-rango">
+                        <span class="badge-rango"-{{ post.character.rango_aventurero }}>
                             {% if post.character.level <= 4 %}Carne de Goblin
                             {% elif post.character.level <= 9 %}Cazarratas de Taberna
                             {% elif post.character.level <= 14 %}Terror de Mazmorras

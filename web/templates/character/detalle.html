@@ -4,7 +4,7 @@
     
     <div class="tarjeta">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-            <div class="avatar-circulo {% if character.level <= 4 %}avatar-goblin{% elif character.level <= 9 %}avatar-rata{% elif character.level <= 14 %}avatar-terror{% else %}avatar-leyenda{% endif %}" style="margin: 0;">
+            <div class="avatar-circulo"-{{ character.rango_aventurero }}>
                 {% if character.avatar %}
                     <img src="{{ character.avatar }}" alt="{{ character.name }}">
                 {% else %}
@@ -27,12 +27,13 @@
         </div>
 
         <div class="grid-gremio" style="margin: 1rem 0;">
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>STR</b><br>{{ character.strength }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>DEX</b><br>{{ character.dexterity }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CON</b><br>{{ character.constitution }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>INT</b><br>{{ character.intelligence }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>WIS</b><br>{{ character.wisdom }}</div>
-            <div class="tarjeta" style="background: #313234; text-align: center;"><b>CHA</b><br>{{ character.charisma }}</div>
+            {% for atributo in charcater.atributos %}
+                <div class="tarjeta" style="background: #3B3C3E; text-align: center;">
+                    <b>{{ atributo.abreviatura }}</b>
+                    <div style="font-size: 22px; font-weight: bold;">{{ atributo.valor }}</div>
+                    <div class="meta-suave">{{ atributo.modificador }}</div>
+                </div>
+            {% endfor %}
         </div>
 
         {% if character.backstory %}

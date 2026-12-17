@@ -10,7 +10,7 @@
     <div class="grid-gremio">
         {% for char in characters %}
             <article class="tarjeta-personaje">
-                <div class="avatar-circulo {% if char.level <= 4 %}avatar-goblin{% elif char.level <= 9 %}avatar-rata{% elif char.level <= 14 %}avatar-terror{% else %}avatar-leyenda{% endif %}">
+                <div class="avatar-circulo-{{ char.rango_slug }}">
                     {% if char.avatar %}
                         <img src="{{ char.avatar }}" alt="{{ char.name }}">
                     {% else %}
