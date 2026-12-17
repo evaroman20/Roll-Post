@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
+from django.urls import reverse
 from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Like, Message, Follow
 from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
@@ -245,9 +246,9 @@ def borrar_characters(request, id_character):
 
 @login_required
 def vista_susurros(request):
-    contactos = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados__receiver = request.user | Q(mensajes_enviados__sender = request.user)).exclude(id = request.user.id).distinct().order_by("username"))
+    contactos = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados__receiver = request.user) | Q(mensajes_enviados__sender = request.user)).exclude(id = request.user.id).distinct().order_by("username")
     username_activo = request.GET.get("con") or request.GET.get("stop")
-    chat_activo = contactos.filter(username = username_activo).first
+    chat_activo = contactos.filter(username = username_activo).first()
 
     if not chat_activo and contactos.exists():
         chat_activo = contactos.first()
@@ -256,11 +257,11 @@ def vista_susurros(request):
         contenido = request.POST.get("content", "").strip()
         if contenido:
             Message.objects.create(sender = request.user, receiver = chat_activo, content = contenido)
-        return redirect(f"susurros/?con={chat_activo.username}")
+        return redirect(f"{reverse('susurros')}?con={chat_activo.username}")
 
     mensajes = []
     if chat_activo:
-        mensajes = Message.objects.filter(Q(sender = request.user) & Q(receiver = chat_activo) | Q(sender = chat_activo & Q(receiver = request.user))).orden_by("created_at")
+        mensajes = Message.objects.filter(Q(sender = request.user) & Q(receiver = chat_activo) | Q(sender = chat_activo) & Q(receiver = request.user)).order_by("created_at")
 
     return render(request, "message/susurros.html", {
         "contactos": contactos,
