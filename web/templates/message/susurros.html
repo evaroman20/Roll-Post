@@ -1,34 +1,44 @@
 {% extends 'base.html' %}
 {% block dinamic_content %}
-    <h2>Nuevo susurro</h2>
-    {% if hay_destinatarios %}
-        <form class="caja-form" method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn">Enviar</button>
-        </form>
-    {% else %}
-        <div class="tarjeta">
-            <p class="meta-suave" style="margin: 0;">Aún no sigues a ningún aventurero.</p>
+    <h2>Susurros</h2>
+    {% if contactos %}
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+            {% for contacto in contactos %}
+                <a href="?con={{ contacto.username }}"
+                    class="btn {% if contacto != chat_activo %}btn-secundario{% endif %}">
+                    @{{ contacto.username }}
+                </a>
+            {% endfor %}
         </div>
-    {% endif %}
 
-    <h3>Historial de susurros</h3>
-    {% for message in mensajes %}
-        <article class="tarjeta">
-            <div class="tarjeta-cabecera">
-                <div>
-                    <b>{{ message.sender.username }}</b>
-                    <span class="meta-suave">{{ message.receiver.username }}</span>
-                </div>
-                <span class="meta-suave">{{ message.created_at|date:"d/m/Y H:i" }}</span>
+        {% if chat_activo %}
+            <h3>Susurros con @{{ chat_activo.username }}</h3>
+            <div style="margin-bottom: 1.5rem;">
+                {% for message in mensajes %}
+                    <article class="tarjeta" style="margin-bottom: 0.8rem; {% if message.sender == request.user %}border-left: 4px solid #8bc34a;{% endif %}">
+                        <div class="tarjeta-cabecera">
+                            <b>{% if message.sender == request.user %}Tú{% else %}@{{ message.sender.username }}{% endif %}</b>
+                            <span class="meta-suave">{{ message.created_at|date:"d/m/Y H:i" }}</span>
+                        </div>
+                        <p style="margin: 0;">{{ message.content }}</p>
+                    </article>
+                {% empty %}
+                    <div class="tarjeta">
+                        <p class="meta-suave" style="margin: 0;">Aún no has susurrado nada.</p>
+                    </div>
+                {% endfor %}
             </div>
-            <p style="margin: 0;">{{ message.content }}</p>
-        </article>
-    {% empty %}
-        <div class="tarjeta">
-            <p class="meta-suave">Aún no hay susurros.</p>
-        </div>
-    {% endfor %}
-{% endblock %}
 
+            <form class="caja-form" method="post" action="?con={{ chat_activo.username }}">
+                {% csrf_token %}
+                <textarea name="content" rows="3" placeholder="Escribe un susurro." required></textarea>
+                <button type="submit" class="btn" style="margin-top: 0.8rem;">Enviar susurro</button>
+            </form>
+        {% endif %}
+    
+    {% else %}
+            <div class="tarjeta">
+                <p class="meta-suave" style="margin: 0;">Aún no sigues a ningún aventurero para susurrarle.</p>
+            </div>
+        {% endif %}
+    {% endblock %}
