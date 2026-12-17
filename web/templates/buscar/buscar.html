@@ -12,10 +12,15 @@
             {% for usuario in usuarios_encontrados %}
                 <li>
                     {% if usuario.profile %}
-                        <a href="{% url 'detalle_profile' usuraio.profile.id %}"><strong>@{{ usuario.username }}</strong></a>
+                        <a href="{% url 'detalle_profile' usuario.profile.id %}">
+                            <strong>@{{ usuario.username }}</strong>
+                        </a>
                     {% else %}
-                        <p>No se encontraron aventureros.</p>
+                        <strong>@{{ usuario.username }}</strong><span>(No existe)</span>
+                    {% endif %}
                 </li>
+            {% empty %}
+                <p>No se encontraron aventureros.</p>
             {% endfor %}
         </ul>
     </div>
