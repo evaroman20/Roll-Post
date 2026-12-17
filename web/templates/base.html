@@ -16,6 +16,7 @@
                 <li><a href="{% url 'gremio' %}">Gremio</a></li>
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'susurros' %}">Susurros</a></li>
+                    <li><a href="{% url 'busqueda' %}">Buscar</a></li>
                     {% if user.profile %}
                         <li><a href="{% url 'detalle_profile' user.profile.id %}">Mi Perfil</a></li>
                     {% endif %}
