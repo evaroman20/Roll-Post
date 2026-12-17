@@ -435,3 +435,11 @@ form label {
     min-width: 120px;
     color: #B8AE9B;
 }
+
+.mensaje-item {
+    margin-bottom: 0.8rem;
+}
+
+.mensaje-propio {
+    border-left: 4px solid #8BC34A;
+}

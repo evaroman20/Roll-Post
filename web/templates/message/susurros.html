@@ -15,7 +15,7 @@
             <h3>Susurros con @{{ chat_activo.username }}</h3>
             <div style="margin-bottom: 1.5rem;">
                 {% for message in mensajes %}
-                    <article class="tarjeta" style="margin-bottom: 0.8rem; {% if message.sender == request.user %}border-left: 4px solid #8bc34a;{% endif %}">
+                    <article class="tarjeta mensaje-item {% if message.sender == request.user %}mensaje-propio{% endif %}">
                         <div class="tarjeta-cabecera">
                             <b>{% if message.sender == request.user %}Tú{% else %}@{{ message.sender.username }}{% endif %}</b>
                             <span class="meta-suave">{{ message.created_at|date:"d/m/Y H:i" }}</span>
