@@ -27,7 +27,7 @@
         </div>
 
         <div class="grid-gremio" style="margin: 1rem 0;">
-            {% for atributo in charcater.atributos %}
+            {% for atributo in character.atributos %}
                 <div class="tarjeta" style="background: #3B3C3E; text-align: center;">
                     <b>{{ atributo.abreviatura }}</b>
                     <div style="font-size: 22px; font-weight: bold;">{{ atributo.valor }}</div>
@@ -37,7 +37,7 @@
         </div>
 
         {% if character.backstory %}
-            <h3>Trasfonfo</h3>
+            <h3>Trasfondo</h3>
             <p class="contenido-post">{{ character.backstory|linebreaksbr }}</p>
         {% endif %}
 
