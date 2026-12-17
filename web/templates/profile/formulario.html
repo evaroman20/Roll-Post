@@ -3,7 +3,11 @@
     <h2>Editar perfil</h2>
     <form class="caja-form" method="post" enctype="multipart/form-data">
         {% csrf_token %}
-
+        <p>
+            {{ form.bio.label_tag }}
+            {{ form.bio }}
+            {{ form.bio.errors }}
+        </p>
         <p>
             {{ form.photo.label_tag }}
             {{ form.photo }}
