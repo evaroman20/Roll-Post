@@ -245,26 +245,29 @@ def borrar_characters(request, id_character):
 
 @login_required
 def vista_susurros(request):
-    mensajes = Message.objects.filter(Q(sender = request.user) | Q(receiver = request.user)).select_related("sender", "receiver", "sender__profile", "receiver__profile").order_by("-created_at")
-    destinatarios = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados__receiver = request.user)).exclude(id = request.user.id).distinct().order_by("username")
-    if request.method == "POST":
-        form = MessageForm(request.POST, user = request.user, destinatarios = destinatarios)
-        if form.is_valid():
-            mensaje = form.save(commit = False)
-            mensaje.sender = request.user
-            mensaje.save()
-            return redirect("susurros")
-    else:
-        inicial = {}
-        stop = destinatarios.filter(username = request.GET.get("stop")).first()
-        if stop:
-            inicial["receiver"] = stop
-        form = MessageForm(user = request.user, destinatarios = destinatarios, initial = inicial)
+    contactos = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados__receiver = request.user | Q(mensajes_enviados__sender = request.user)).exclude(id = request.user.id).distinct().order_by("username"))
+    username_activo = request.GET.get("con") or request.GET.get("stop")
+    chat_activo = contactos.filter(username = username_activo).first
+
+    if not chat_activo and contactos.exists():
+        chat_activo = contactos.first()
+
+    if request.method == "POST" and chat_activo:
+        contenido = request.POST.get("content", "").strip()
+        if contenido:
+            Message.objects.create(sender = request.user, receiver = chat_activo, content = contenido)
+        return redirect(f"susurros/?con={chat_activo.username}")
+
+    mensajes = []
+    if chat_activo:
+        mensajes = Message.objects.filter(Q(sender = request.user) & Q(receiver = chat_activo) | Q(sender = chat_activo & Q(receiver = request.user))).orden_by("created_at")
+
     return render(request, "message/susurros.html", {
+        "contactos": contactos,
+        "chat_activo": chat_activo,
         "mensajes": mensajes,
-        "form": form,
-        "hay_destinatarios": destinatarios.exists(),
     })
+
 
 
 
