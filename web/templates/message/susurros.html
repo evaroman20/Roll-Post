@@ -4,7 +4,7 @@
     {% if hay_destinatarios %}
         <form class="caja-form" method="post">
             {% csrf_token %}
-            {{ form.as.p }}
+            {{ form.as_p }}
             <button type="submit" class="btn">Enviar</button>
         </form>
     {% else %}
