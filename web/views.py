@@ -67,12 +67,10 @@ def busqueda(request):
         "query": query,
     })
 
-
 def con_like(request):
     if not request.user.is_authenticated:
         return set()
     return set(Like.objects.filter(user = request.user).values_list("post_id", flat = True))
-
 
 @login_required
 def vista_crear_post(request):
@@ -215,7 +213,6 @@ def vista_crear_characters(request):
     else:
         form = CharacterForm()
     return render(request, "character/formulario.html", {"form": form})
-
 
 @login_required
 def vista_editar_characters(request, id_character):
