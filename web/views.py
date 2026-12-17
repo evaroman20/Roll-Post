@@ -228,7 +228,7 @@ def borrar_characters(request, id_character):
 @login_required
 def vista_susurros(request):
     mensajes = Message.objects.filter(Q(sender = request.user) | Q(receiver = request.user)).select_related("sender", "receiver", "sender__profile", "receiver__profile").order_by("-created_at")
-    destinatarios = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados_receiver = request.user)).exclude(id = request.user.id).distinct().order_by("username")
+    destinatarios = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados__receiver = request.user)).exclude(id = request.user.id).distinct().order_by("username")
     if request.method == "POST":
         form = MessageForm(request.POST, user = request.user, destinatarios = destinatarios)
         if form.is_valid():
@@ -238,10 +238,10 @@ def vista_susurros(request):
             return redirect("susurros")
     else:
         inicial = {}
-        stop = destinatarios.filter(usernamen = request.GET.get("stop")).first()
+        stop = destinatarios.filter(username = request.GET.get("stop")).first()
         if stop:
             inicial["receiver"] = stop
-        form = MessageForm(user = request.user, destinatarios = destinatarios, inicial = inicial)
+        form = MessageForm(user = request.user, destinatarios = destinatarios, initial = inicial)
     return render(request, "message/susurros.html", {
         "mensajes": mensajes,
         "form": form,
