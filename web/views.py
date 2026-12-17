@@ -35,9 +35,15 @@ def registro(request):
 def vista_tablon(request):
     ver = "siguiendo" if request.GET.get("ver") == "siguiendo" and request.user.is_authenticated else "todos"
     if ver == "siguiendo":
-        post = Post.objects.filter(user_seguidores_follower = request.user)
+        post = Post.objects.filter(user__seguidores__follower = request.user)
     else:
         post = Post.objects.all().order_by("-created_at")
+    query = request.GET.get("q", "").strip()
+    usuarios_encontrados = []
+    if query: 
+        if not request.user.is_authenticated:
+            return redirect("login")
+        usuarios_encontrados = User.objects.filter(username__icontains = query).exclude(id = request.user.id).select_related("profile")
     post_form = PostForm(user = request.user) if request.user.is_authenticated else None
     comment_form = CommentForm()
     mis_personajes = Character.objects.filter(user = request.user) if request.user.is_authenticated else []
@@ -47,6 +53,8 @@ def vista_tablon(request):
         "comment_form": comment_form,
         "mis personajes": mis_personajes,
         "ver": ver,
+        "query": query,
+        "usuarios_encontrados": usuarios_encontrados,
     })
 
 def con_like(request):
