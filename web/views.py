@@ -8,6 +8,9 @@ from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageFor
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 import base64
+import logging
+
+logging.basicConfig(filename = "rollpost.log", level = logging.INFO, format = "%(asctime)s - %(levelname)s - %(message)s", encoding = "utf-8")
 
 class Formato_Imagen_Malo(Exception):
     pass
@@ -36,6 +39,7 @@ def registro(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
+            logging.info(f"Nuevo usuario registrado: {user.username}")
             return redirect("web")
     else:
         form = CustomRegistroForm()
@@ -94,9 +98,11 @@ def vista_crear_post(request):
                 try:
                     post.image = imagen_a_base64(archivo_subido)
                 except Formato_Imagen_Malo as e:
+                    logging.warning(f"Formato inválido al crear post.")
                     messages.error(request, str(e))
                     return redirect("tablon")
             post.save()
+            logging.info(f"Post {post.id} creado por {request.user.username}")
             return redirect("tablon")
     else:
         form = PostForm(user = request.user)
@@ -114,9 +120,11 @@ def vista_editar_post(request, id_post):
                 try:
                     post.image = imagen_a_base64(archivo_subido)
                 except Formato_Imagen_Malo as e:
+                    logging.warning(f"Formato inválido al editar post.")
                     messages.error(request, str(e))
                     return redirect("tablon")
             post.save()
+            logging.info(f"Post {post.id} editado por {request.user.username}")
             return redirect("tablon")
     else:
         form = PostForm(instance = post_viejo, user = request.user)
@@ -127,6 +135,7 @@ def borrar_post(request, id_post):
     post = get_object_or_404(Post, id = id_post, user = request.user)
     if request.method == "POST":
         post.delete()
+        logging.info(f"Post {post.id} borrado por {request.user.username}")
         return redirect("tablon")
     return render(request, "post/confirmar_borrado.html", {"post": post})
 
@@ -148,6 +157,7 @@ def crear_comentario(request, id_post):
             comment.user = request.user
             comment.post = post
             comment.save()
+            logging.info(f"Comentario en post {post.id} creado por {request.user.username}")
     return redirect("tablon")
 
 
@@ -199,9 +209,11 @@ def vista_editar_profile(request):
                 try:
                     profile.image = imagen_a_base64(archivo_subido)
                 except Formato_Imagen_Malo as e:
+                    logging.warning(f"Formato inválido al editar perfil ({request.user.username}")
                     messages.error(request, str(e))
                     return redirect("tablon")
             profile.save()
+            logging.info(f"Perfil de {request.user.username} actualizado")
             return redirect("detalle_profile", id_profile = profile_viejo.id)
     else:
         form = ProfileForm(instance = profile_viejo)
@@ -232,9 +244,11 @@ def vista_crear_characters(request):
                 try:
                     character.image = imagen_a_base64(character_subido)
                 except Formato_Imagen_Malo as e:
+                    logging.warning(f"Formato inválido al crear personaje ({request.user.username}")
                     messages.error(request, str(e))
                     return redirect("tablon")
             character.save()
+            logging.info(f"Personaje '{character.name}' creado por {request.user.username}")
             return redirect("gremio")
     else:
         form = CharacterForm()
@@ -252,9 +266,11 @@ def vista_editar_characters(request, id_character):
                 try:
                     character.image = imagen_a_base64(character_subido)
                 except Formato_Imagen_Malo as e:
+                    logging.warning(f"Formato inválido al editar personaje ({request.user.username}")
                     messages.error(request, str(e))
                     return redirect("tablon")
             character.save()
+            logging.info(f"Personaje '{character.name}' editado por {request.user.username}")
             return redirect("detalle_character", id_character = character_viejo.id)
     else:
         form = CharacterForm(instance = character_viejo)
@@ -265,6 +281,7 @@ def borrar_characters(request, id_character):
     character = get_object_or_404(Character, id = id_character, user = request.user)
     if request.method == "POST":
             character.delete()
+            logging.info(f"Personaje ({id_character}) borrado por {request.user.username}")
             return redirect("gremio")
     return render(request, "character/confirmar_borrado.html", {"character": character})
 
@@ -284,6 +301,7 @@ def vista_susurros(request):
         contenido = request.POST.get("content", "").strip()
         if contenido:
             Message.objects.create(sender = request.user, receiver = chat_activo, content = contenido)
+            logging.info(f"Susurro enviado de {request.user.username} a {chat_activo.username}")
         return redirect(f"{reverse('susurros')}?con={chat_activo.username}")
 
     mensajes = []
@@ -295,7 +313,3 @@ def vista_susurros(request):
         "chat_activo": chat_activo,
         "mensajes": mensajes,
     })
-
-
-
-
