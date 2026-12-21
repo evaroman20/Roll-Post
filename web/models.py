@@ -52,12 +52,12 @@ class Character(models.Model):
         for limite, nombre, slug in self._RANGOS_NIVEL:
             if self.level < limite:
                 return nombre, slug
-            return self._RANGO_MAXIMO
+        return self._RANGO_MAXIMO
     
     """Calcula el título del personaje según su nivel."""
     @property
     def rango_aventurero(self):
-        return self._obtener_rango
+        return self._obtener_rango()[0]
     
     """Devuelve un identificador corto del rango para usarlo en clases CSS."""
     @property
