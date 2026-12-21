@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
+from django.core.validators import RegexValidator, MinLengthValidator, MaxLengthValidator
 
 
 class Profile(models.Model):
@@ -12,21 +13,29 @@ class Profile(models.Model):
     def __str__(self):
         return f"Hoja de {self.user.username}."
 
+
+validador_nombre = RegexValidator(
+    regex = r"^[a-zA-ZÀ-ÿ0-9 '-]+$",
+    message = "El nombre solo puede contener letras, números, espacios, guiones o apóstrofes.",
+)
+
+validadores_rango = [MinLengthValidator(1), MaxLengthValidator(20)]
+
 class Character(models.Model):
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
     user = models.ForeignKey(User, on_delete = models.CASCADE)
-    name = models.CharField(max_length = 100)
+    name = models.CharField(max_length = 100, validators = [validador_nombre])
     race = models.CharField(max_length = 50)
     character_class = models.CharField(max_length = 50)
-    level = models.IntegerField(default = 1)
+    level = models.IntegerField(default = 1, validators = validadores_rango)
     backstory = models.TextField(blank = True, default = "")
     avatar = models.TextField(blank = True, default = "")
-    strength = models.IntegerField(default = 10)
-    dexterity = models.IntegerField(default = 10)
-    constitution = models.IntegerField(default = 10)
-    intelligence = models.IntegerField(default = 10)
-    wisdom = models.IntegerField(default = 10)
-    charisma = models.IntegerField(default = 10)
+    strength = models.IntegerField(default = 10, validators = validadores_rango)
+    dexterity = models.IntegerField(default = 10, validators = validadores_rango)
+    constitution = models.IntegerField(default = 10, validators = validadores_rango)
+    intelligence = models.IntegerField(default = 10, validators = validadores_rango)
+    wisdom = models.IntegerField(default = 10, validators = validadores_rango)
+    charisma = models.IntegerField(default = 10, validators = validadores_rango)
     is_public = models.BooleanField(default = True)
     created_at = models.DateTimeField(auto_now_add = True)
 
