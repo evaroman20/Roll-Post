@@ -1,11 +1,12 @@
+"""Formularios de entrada y validación de la aplicación Roll & Post."""
 from django import forms
 from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Comment, Message
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
-
 #PROFILE
 
+"""Formulario para editar la biografía y subir la foto de perfil."""
 class ProfileForm(forms.ModelForm):
     photo = forms.FileField(required = False, label = "Foto de perfil")
     class Meta:
@@ -16,6 +17,7 @@ class ProfileForm(forms.ModelForm):
 
 #CHARACTER
 
+"""Formulario para crear o editar la ficha de un personaje de D&D."""
 class CharacterForm(forms.ModelForm):
     avatar = forms.FileField(required = True, label = "Avatar")
     class Meta:
@@ -47,6 +49,7 @@ class CharacterForm(forms.ModelForm):
 
 #POST
 
+"""Formulario para publicar o editar una crónica en el tablón."""
 class PostForm(forms.ModelForm):
     image = forms.FileField(required = False, label = "Imagen")
     class Meta:
@@ -66,6 +69,7 @@ class PostForm(forms.ModelForm):
 
 #COMMENT
 
+"""Formulario rápido para añadir un comentario a un post."""
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
@@ -75,6 +79,7 @@ class CommentForm(forms.ModelForm):
 
 #MENSAJES
 
+"""Formulario para enviar susurros filtrando destinatarios permitidos."""
 class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
@@ -98,6 +103,7 @@ class MessageForm(forms.ModelForm):
 
 #CUSTOM LOGIN FORM
 
+"""Formulario de inicio de sesión personalizado con mensajes de error en español."""
 class CustomLoginForm(AuthenticationForm):
     error_messages = {
         "invalid_login": "Las credenciales no coinciden con ninguna cuenta",
@@ -106,6 +112,7 @@ class CustomLoginForm(AuthenticationForm):
 
 #CUSTOM REGISTRO FORM
 
+"""Formulario de registro personalizado con mensajes de error en español."""
 class CustomRegistroForm(UserCreationForm):
     error_messages = {
         "password_mismatch": "Las contraseñas que escribiste no son iguales",
