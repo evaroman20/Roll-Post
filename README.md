@@ -1,48 +1,44 @@
 # Roll & Post
-Red social sencilla como proyecto final.
 
-Characters:
-    - id : uuid
-    - name : text
-    - race : text
-    - character_class : text
-    - level : int
-    - backstory : LongText
-    - avatar/photo : LongText
-    - strength / dexterity / constitution / intelligence / wisdom / charisma : int
-    - is_public : boolean
-    - created_at : DateTime
-    - id_user : ref(User en 1:N)
+Red social sencilla desarrollada con Django como proyecto final para la comunidad de D&D.
 
-Profiles:
-    - id : uuid
-    - bio : LongText
-    - photo : LongText
-    - id_user : ref(User en 1:1)
+# Lenguajes y librerías utilizadas
 
-Messages:
-    - id : uuid
-    - content : LongText
-    - created_at : DateTime
-    - id_sender : ref(User en 1:N)
-    - id_receiver : ref(User en 1:N)
+- Python 3
+- Django
+- SQLite (entorno local)
+- PostgreSQL en Neon (producción en Vercel mediante 'DATABASE_URL')
+- HTML
+- CSS
 
-Posts:
-    - id : uuid
-    - content : LongText
-    - image : LongText
-    - created_at : DateTime
-    - id_user : ref(User en 1:N)
-    - id_character : ref(Character en 1:N, opcional / null)
+# Instalación y ejecución en local
 
-Likes: (Rel N:M User-Post)
-    - id : uuid
-    - id_post : ref(User en 1:N)
-    - id_user : ref(User en 1:N)
+1) Clonar el repositorio (o abrir la carpeta del proyecto):
+    
+    git clone https://github.com/evaroman20/Roll-Post.git
+    cd Roll-Post
 
-Comments:
-    - id : uuid
-    - content : LongText
-    - created_at : DateTime
-    - id_post : ref(User en 1:N)
-    - id_user : ref(User en 1:N)
+2) Crear y activar el entorno virtual (venv):
+    
+    python -m venv env
+    .\env\Scripts\Activate.ps1
+
+3) Instalar dependencias:
+
+    pip install -r requirements.txt
+
+4) Aplicar migraciones de la BD:
+
+    python manage.py migrate
+
+5) Crear un superusuario (opcional, para acceder a /admin):
+
+    python manage.py createsuperuser
+
+6) Ejecutar el servidor de desarrollo:
+
+    python manage.py runserver
+
+7) Ejecutar los tests:
+
+    python manage.py test
