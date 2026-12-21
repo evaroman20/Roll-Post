@@ -23,7 +23,7 @@
                     <b>{{ post.user.username }}</b>
                     {% if post.character %}
                         <span class="meta-suave">
-                            como <a href="{% url 'character' post.character.id %}">{{ post.character.name }}</a>,
+                            como <a href="{% url 'detalle_character' post.character.id %}">{{ post.character.name }}</a>,
                             {{ post.character.race }} {{ post.character.character_class }}
                         </span>
                         <span class="badge-rango"-{{ post.character.rango_aventurero }}>
