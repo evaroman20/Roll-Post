@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
-from django.core.validators import RegexValidator, MinLengthValidator, MaxLengthValidator
+from django.core.validators import RegexValidator, MinValueValidator, MaxValueValidator
 
 
 class Profile(models.Model):
@@ -19,7 +19,7 @@ validador_nombre = RegexValidator(
     message = "El nombre solo puede contener letras, números, espacios, guiones o apóstrofes.",
 )
 
-validadores_rango = [MinLengthValidator(1), MaxLengthValidator(20)]
+validadores_rango = [MinValueValidator(1), MaxValueValidator(20)]
 
 class Character(models.Model):
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
