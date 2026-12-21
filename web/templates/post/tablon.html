@@ -4,17 +4,9 @@
     <div class="cabecera-seccion">
         <h2>Tablón de Misiones</h2>
         {% if user.is_authenticated %}
-            <a href="#nueva-cronica" class="btn">+ Nueva Crónica</a>
+            <a href="{% url 'crear_post' %}" class="btn">+ Nueva Crónica</a>
         {% endif %}
     </div>
-
-    {% if user.is_authenticated %}
-        <form id="nueva-cronica" class="caja-form" action="{% url 'crear_post' %}" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ post_form.as_p }}
-            <button type="submit" class="btn">Publicar crónica</button>
-        </form>
-    {% endif %}
 
     {% for post in posts %}
         <article class="tarjeta">

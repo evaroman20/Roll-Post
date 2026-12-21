@@ -64,9 +64,7 @@ def vista_tablon(request):
     mis_personajes = Character.objects.filter(user = request.user) if request.user.is_authenticated else []
     return render(request, "post/tablon.html", {
         "posts": post,
-        "post_form": post_form,
         "comment_form": comment_form,
-        "mis_personajes": mis_personajes,
         "ver": ver,
     })
 
