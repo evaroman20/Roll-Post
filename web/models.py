@@ -41,27 +41,33 @@ class Character(models.Model):
     is_public = models.BooleanField(default = True)
     created_at = models.DateTimeField(auto_now_add = True)
 
+    _RANGOS_NIVEL = (
+        (4, "Carne de Goblin", "goblin"),
+        (9, "Cazarratas de Taberna", "rata")
+        (14, "Terror de Mazmorras", "terror")
+    )
+    _RANGO_MAXIMO = ("Leyenda del Crítico", "leyenda")
+
+    def _obtener_rango(self):
+        for limite, nombre, slug in self._RANGOS_NIVEL:
+            if self.level <= limite:
+                return nombre, slug
+            return self._RANGO_MAXIMO
+    
     """Calcula el título del personaje según su nivel."""
     @property
     def rango_aventurero(self):
-        if self.level < 5:
-            return "Carne de Goblin"
-        elif self.level < 10:
-            return "Cazarratas de Taberna"
-        elif self.level < 15:
-            return "Terror de Mazmorras"
-        return "Leyenda del Crítico"
-
+        return self._obtener_rango
+    
     """Devuelve un identificador corto del rango para usarlo en clases CSS."""
     @property
     def rango_slug(self):
-        if self.level < 5:
-            return "goblin"
-        elif self.level < 10:
-            return "rata"
-        elif self.level < 15:
-            return "terror"
-        return "leyenda"
+        return self._obtener_rango()[1]
+
+    @staticmethod
+    def _calcular_modificador(valor):
+        mod = (valor - 10) // 2
+        return f"{mod}" if mod >= 0 else str(mod)
 
     """Devuelve la lista de características de D&D con su modificador calculado."""
     @property
@@ -77,12 +83,11 @@ class Character(models.Model):
 
         resultado = []
         for abreviatura, nombre, valor in datos:
-            mod = (valor - 10) // 2
             resultado.append({
                 "abreviatura": abreviatura,
                 "nombre": nombre,
                 "valor": valor,
-                "modificador": f"+{mod}" if mod >= 0 else str(mod),
+                "modificador": self._calcular_modificador(valor),
             })
         return resultado
 
