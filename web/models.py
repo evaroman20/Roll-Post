@@ -43,8 +43,8 @@ class Character(models.Model):
 
     _RANGOS_NIVEL = (
         (4, "Carne de Goblin", "goblin"),
-        (9, "Cazarratas de Taberna", "rata")
-        (14, "Terror de Mazmorras", "terror")
+        (9, "Cazarratas de Taberna", "rata"),
+        (14, "Terror de Mazmorras", "terror"),
     )
     _RANGO_MAXIMO = ("Leyenda del Crítico", "leyenda")
 
