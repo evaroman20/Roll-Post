@@ -42,15 +42,15 @@ class Character(models.Model):
     created_at = models.DateTimeField(auto_now_add = True)
 
     _RANGOS_NIVEL = (
-        (4, "Carne de Goblin", "goblin"),
-        (9, "Cazarratas de Taberna", "rata"),
-        (14, "Terror de Mazmorras", "terror"),
+        (5, "Carne de Goblin", "goblin"),
+        (10, "Cazarratas de Taberna", "rata"),
+        (15, "Terror de Mazmorras", "terror"),
     )
     _RANGO_MAXIMO = ("Leyenda del Crítico", "leyenda")
 
     def _obtener_rango(self):
         for limite, nombre, slug in self._RANGOS_NIVEL:
-            if self.level <= limite:
+            if self.level < limite:
                 return nombre, slug
             return self._RANGO_MAXIMO
     
