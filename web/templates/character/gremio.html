@@ -18,7 +18,7 @@
                     {% endif %}
                 </div>
 
-                <b><a href="{% url 'character' char.id %}" style="color: #ECE4D3;">{{ char.name }}</a></b>
+                <b><a href="{% url 'detalle_character' char.id %}" style="color: #ECE4D3;">{{ char.name }}</a></b>
                 <div class="meta-suave">{{ char.race }} · {{char.character_class}} · nv {{ char.level }}</div>
                 <span class="badge-rango" style="margin-top: 0.4rem">
                     {% if char.level <= 4 %}Carne de Goblin

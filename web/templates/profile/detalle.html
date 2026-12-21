@@ -41,7 +41,7 @@
     <div class="grid-gremio" style="margin-bottom: 1.5rem;">
         {% for char in characters %}
             <article class="tarjeta-personaje">
-                <b><a href="{% url 'character' char.id %}" style="color: #ECE4D3;">{{ char.name }}</a></b>
+                <b><a href="{% url 'detalle_character' char.id %}" style="color: #ECE4D3;">{{ char.name }}</a></b>
                 <div class="meta-suave">{{ char.race }} · {{ char.character_class }} · {{ char.level }}</div>
             </article>
         {% empty %}

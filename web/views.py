@@ -242,7 +242,7 @@ def vista_crear_characters(request):
             character_subido = request.FILES.get("avatar")
             if character_subido:
                 try:
-                    character.image = imagen_a_base64(character_subido)
+                    character.avatar = imagen_a_base64(character_subido)
                 except Formato_Imagen_Malo as e:
                     logging.warning(f"Formato inválido al crear personaje ({request.user.username}")
                     messages.error(request, str(e))
@@ -264,7 +264,7 @@ def vista_editar_characters(request, id_character):
             character_subido = request.FILES.get("avatar")
             if character_subido:
                 try:
-                    character.image = imagen_a_base64(character_subido)
+                    character.avatar = imagen_a_base64(character_subido)
                 except Formato_Imagen_Malo as e:
                     logging.warning(f"Formato inválido al editar personaje ({request.user.username}")
                     messages.error(request, str(e))
