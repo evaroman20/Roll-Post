@@ -45,8 +45,8 @@ urlpatterns = [
 
     path("gremio/", views.vista_gremio, name = "gremio"),
     path("personaje/nuevo/", views.vista_crear_characters, name = "crear_character"),
-    path("personaje/<uuid:id_character>/", views.vista_characters, name = "character"),
-    path("personaje/<uuid:id_character>/editar/", views.vista_editar_characters, name = "detalle_character"),
+    path("personaje/<uuid:id_character>/", views.vista_characters, name = "detalle_character"),
+    path("personaje/<uuid:id_character>/editar/", views.vista_editar_characters, name = "editar_character"),
     path("personaje/<uuid:id_character>/borrar/", views.borrar_characters, name = "borrar_character"),
 
     path("perfil/", views.mi_perfil, name = "mi_perfil"),
