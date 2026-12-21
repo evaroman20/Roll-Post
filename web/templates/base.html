@@ -38,6 +38,16 @@
     </header>
 
     <main>
+        {% if messages %}
+            <div class="mensajes-alerta">
+                {% for message in messages %}
+                    <div class="alerta {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
         {% block dinamic_content %}
         {% endblock %}
     </main>
