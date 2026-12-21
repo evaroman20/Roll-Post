@@ -30,9 +30,9 @@
             {% for atributo in character.atributos %}
                 <div class="tarjeta" style="background: #3B3C3E; text-align: center;">
                     <b>{{ atributo.abreviatura }}</b>
-                    <div style="font-size: 22px; font-weight: bold;">{{ atributo.valor }}</div>
-                    <div class="meta-suave">{{ atributo.modificador }}</div>
-                </div>
+                    <div style="font-size: 32px; font-weight: bold; line-height: 1.2; margin: 0.2rem 0;">
+                        {{ atributo.modificador }}
+                    </div>
             {% endfor %}
         </div>
 
