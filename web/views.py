@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
 from django.urls import reverse
+from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Like, Message, Follow
 from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
@@ -8,9 +9,18 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 import base64
 
+class Formato_Imagen_Malo(Exception):
+    pass
+
+FORMATOS_PERMITIDOS = ("image/jpeg", "image/png", "image/webp")
+
 def imagen_a_base64(archivo):
     if not archivo:
         return None
+    if archivo.content_type not in FORMATOS_PERMITIDOS:
+        raise Formato_Imagen_Malo(
+            f"Este formato de imagen no está admitido."
+        )
     datos = base64.b64encode(archivo.read()).decode("utf-8")
     return f"data:{archivo.content_type};base64,{datos}"
 
@@ -81,7 +91,11 @@ def vista_crear_post(request):
             post.user = request.user
             archivo_subido = request.FILES.get("image")
             if archivo_subido:
-                post.image = imagen_a_base64(archivo_subido)
+                try:
+                    post.image = imagen_a_base64(archivo_subido)
+                except Formato_Imagen_Malo as e:
+                    messages.error(request, str(e))
+                    return redirect("tablon")
             post.save()
             return redirect("tablon")
     else:
@@ -97,7 +111,11 @@ def vista_editar_post(request, id_post):
             post = form.save(commit = False)
             archivo_subido = request.FILES.get("image")
             if archivo_subido:
-                post.image = imagen_a_base64(archivo_subido)
+                try:
+                    post.image = imagen_a_base64(archivo_subido)
+                except Formato_Imagen_Malo as e:
+                    messages.error(request, str(e))
+                    return redirect("tablon")
             post.save()
             return redirect("tablon")
     else:
@@ -178,7 +196,11 @@ def vista_editar_profile(request):
             profile = form.save(commit = False)
             archivo_subido = request.FILES.get("photo")
             if archivo_subido:
-                profile.photo = imagen_a_base64(archivo_subido)
+                try:
+                    profile.image = imagen_a_base64(archivo_subido)
+                except Formato_Imagen_Malo as e:
+                    messages.error(request, str(e))
+                    return redirect("tablon")
             profile.save()
             return redirect("detalle_profile", id_profile = profile_viejo.id)
     else:
@@ -207,7 +229,11 @@ def vista_crear_characters(request):
             character.user = request.user
             character_subido = request.FILES.get("avatar")
             if character_subido:
-                character.avatar = imagen_a_base64(character_subido)
+                try:
+                    character.image = imagen_a_base64(character_subido)
+                except Formato_Imagen_Malo as e:
+                    messages.error(request, str(e))
+                    return redirect("tablon")
             character.save()
             return redirect("gremio")
     else:
@@ -223,7 +249,11 @@ def vista_editar_characters(request, id_character):
             character = form.save(commit = False)
             character_subido = request.FILES.get("avatar")
             if character_subido:
-                character.avatar = imagen_a_base64(character_subido)
+                try:
+                    character.image = imagen_a_base64(character_subido)
+                except Formato_Imagen_Malo as e:
+                    messages.error(request, str(e))
+                    return redirect("tablon")
             character.save()
             return redirect("detalle_character", id_character = character_viejo.id)
     else:
