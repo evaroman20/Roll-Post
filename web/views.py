@@ -1,3 +1,4 @@
+"""Vistas de la aplicación Roll & Post (tablón, gremio, perfiles y susurros)."""
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
 from django.urls import reverse
@@ -17,6 +18,7 @@ class Formato_Imagen_Malo(Exception):
 
 FORMATOS_PERMITIDOS = ("image/jpeg", "image/png", "image/webp")
 
+"""Convierte un archivo de imagen subido a una cadena Data URI en Base64."""
 def imagen_a_base64(archivo):
     if not archivo:
         return None
@@ -27,12 +29,15 @@ def imagen_a_base64(archivo):
     datos = base64.b64encode(archivo.read()).decode("utf-8")
     return f"data:{archivo.content_type};base64,{datos}"
 
+"""Redirige a la vista indicada por defecto (por defecto, el tablón)."""
 def volver(por_defecto = "tablon"):
     return redirect (por_defecto)
 
+"""Renderiza la página principal de bienvenida."""
 def vista_inicio(request):
     return render(request, "inicio.html")
 
+"""Gestiona el registro de nuevos usuarios y su inicio de sesión automático."""
 def registro(request):
     if request.method == "POST":
         form = CustomRegistroForm(request.POST)
@@ -47,6 +52,7 @@ def registro(request):
 
 # VISTA TABLÓN PRINCIPAL (POSTS, LIKES Y COMMENTS)
 
+"""Muestra el tablón de misiones con filtro 'todos'/'siguiendo' y buscador."""
 def vista_tablon(request):
     ver = "siguiendo" if request.GET.get("ver") == "siguiendo" and request.user.is_authenticated else "todos"
     if ver == "siguiendo":
@@ -68,6 +74,7 @@ def vista_tablon(request):
         "ver": ver,
     })
 
+"""Busca usuarios por nombre excluyendo al usuario actual y muestra los resultados."""
 @login_required
 def busqueda(request):
     query = request.GET.get("q", "").strip()
@@ -79,11 +86,13 @@ def busqueda(request):
         "query": query,
     })
 
+"""Devuelve el conjunto de IDs de publicaciones a las que el usuario ha dado like."""
 def con_like(request):
     if not request.user.is_authenticated:
         return set()
     return set(Like.objects.filter(user = request.user).values_list("post_id", flat = True))
 
+"""Crea una nueva publicación en el tablón, con soporte de imagen en Base64."""
 @login_required
 def vista_crear_post(request):
     if request.method == "POST":
@@ -106,6 +115,7 @@ def vista_crear_post(request):
         form = PostForm(user = request.user)
     return render (request, "post/formulario.html", {"form": form})
 
+"""Permite al autor editar el contenido o la imagen de una publicación existente."""
 @login_required
 def vista_editar_post(request, id_post):
     post_viejo = get_object_or_404(Post, id = id_post, user = request.user)
@@ -128,6 +138,7 @@ def vista_editar_post(request, id_post):
         form = PostForm(instance = post_viejo, user = request.user)
     return render(request, "post/formulario.html", {"form": form})
 
+"""Elimina una publicación perteneciente al usuario actual tras confirmación."""
 @login_required
 def borrar_post(request, id_post):
     post = get_object_or_404(Post, id = id_post, user = request.user)
@@ -137,6 +148,7 @@ def borrar_post(request, id_post):
         return redirect("tablon")
     return render(request, "post/confirmar_borrado.html", {"post": post})
 
+"""Añade o quita una inspiración (like) en la publicación indicada."""
 @login_required
 def toggle_like(request, id_post):
     post = get_object_or_404(Post, id = id_post)
@@ -145,6 +157,7 @@ def toggle_like(request, id_post):
         like.delete()
     return redirect("tablon")
 
+"""Añade un comentario nuevo a una publicación del tablón."""
 @login_required
 def crear_comentario(request, id_post):
     post = get_object_or_404(Post, id = id_post)
@@ -158,14 +171,15 @@ def crear_comentario(request, id_post):
             logging.info(f"Comentario en post {post.id} creado por {request.user.username}")
     return redirect("tablon")
 
-
 # VISTAS DE PROFILES
 
+"""Redirige al perfil del usuario autenticado (lo crea si no existe)."""
 @login_required
 def mi_perfil(request):
     profile, _ = Profile.objects.get_or_create(user = request.user)
     return redirect("detalle_profile", id_profile = profile.id)
 
+"""Activa o desactiva el seguimiento hacia el usuario dueño del perfil."""
 @login_required
 def toggle_follow(request, id_profile):
     profile = get_object_or_404(Profile, id = id_profile)
@@ -175,6 +189,7 @@ def toggle_follow(request, id_profile):
             follow.delete()
     return redirect("detalle_profile", id_profile = profile.id)
 
+"""Muestra el perfil de un usuario, sus personajes, sus posts y contadores de follow."""
 def vista_detalle_profile(request, id_profile):
     profile_seleccionado = get_object_or_404(Profile, id = id_profile)
     es_mio = request.user == profile_seleccionado.user
@@ -195,6 +210,7 @@ def vista_detalle_profile(request, id_profile):
         "num_siguiendo": profile_seleccionado.user.siguiendo.count(),
     })
 
+"""Permite al usuario editar su biografía y su foto de perfil."""
 @login_required
 def vista_editar_profile(request):
     profile_viejo = get_object_or_404(Profile, user = request.user)
@@ -217,19 +233,21 @@ def vista_editar_profile(request):
         form = ProfileForm(instance = profile_viejo)
     return render(request, "profile/formulario.html", {"form": form})
 
-
 # VISTAS DE GREMIO/CHARACTERS
 
+"""Lista todos los personajes públicos ordenados de mayor a menor nivel."""
 def vista_gremio(request):
     characters = Character.objects.filter(is_public = True).order_by("-level")
     return render(request, "character/gremio.html", {"characters": characters})
 
+"""Muestra la ficha detallada de un personaje si es público o del usuario actual."""
 def vista_characters(request, id_character):
     character_seleccionado = get_object_or_404(Character, id = id_character)
     if not character_seleccionado.is_public and character_seleccionado.user != request.user:
         return redirect("gremio")
     return render(request, "character/detalle.html", {"character": character_seleccionado})
 
+"""Crea un nuevo personaje de D&D asignado al usuario autenticado."""
 @login_required
 def vista_crear_characters(request):
     if request.method == "POST":
@@ -252,6 +270,7 @@ def vista_crear_characters(request):
         form = CharacterForm()
     return render(request, "character/formulario.html", {"form": form})
 
+"""Permite al propietario modificar la ficha y el retrato de su personaje."""
 @login_required
 def vista_editar_characters(request, id_character):
     character_viejo = get_object_or_404(Character, id = id_character, user = request.user)
@@ -274,6 +293,7 @@ def vista_editar_characters(request, id_character):
         form = CharacterForm(instance = character_viejo)
     return render(request, "character/formulario.html", {"form": form, "character": character_viejo})
 
+"""Elimina un personaje perteneciente al usuario tras confirmación."""
 @login_required
 def borrar_characters(request, id_character):
     character = get_object_or_404(Character, id = id_character, user = request.user)
@@ -283,9 +303,9 @@ def borrar_characters(request, id_character):
             return redirect("gremio")
     return render(request, "character/confirmar_borrado.html", {"character": character})
 
-
 # VISTAS DE MENSAJES
 
+"""Muestra el historial de mensajes privados y el formulario para enviar susurros."""
 @login_required
 def vista_susurros(request):
     contactos = User.objects.filter(Q(seguidores__follower = request.user) | Q(mensajes_enviados__receiver = request.user) | Q(mensajes_enviados__sender = request.user)).exclude(id = request.user.id).distinct().order_by("username")
