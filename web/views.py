@@ -31,7 +31,7 @@ def imagen_a_base64(archivo):
 
 """Redirige a la vista indicada por defecto (por defecto, el tablón)."""
 def volver(por_defecto = "tablon"):
-    return redirect (por_defecto)
+    return redirect(por_defecto)
 
 """Renderiza la página principal de bienvenida."""
 def vista_inicio(request):
