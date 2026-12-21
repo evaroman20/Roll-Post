@@ -67,7 +67,7 @@ class Character(models.Model):
     @staticmethod
     def _calcular_modificador(valor):
         mod = (valor - 10) // 2
-        return f"{mod}" if mod >= 0 else str(mod)
+        return f"+{mod}" if mod > 0 else str(mod)
 
     """Devuelve la lista de características de D&D con su modificador calculado."""
     @property
