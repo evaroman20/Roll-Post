@@ -207,7 +207,7 @@ def vista_editar_profile(request):
             archivo_subido = request.FILES.get("photo")
             if archivo_subido:
                 try:
-                    profile.image = imagen_a_base64(archivo_subido)
+                    profile.photo = imagen_a_base64(archivo_subido)
                 except Formato_Imagen_Malo as e:
                     logging.warning(f"Formato inválido al editar perfil ({request.user.username}")
                     messages.error(request, str(e))

@@ -17,9 +17,7 @@
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'susurros' %}">Susurros</a></li>
                     <li><a href="{% url 'busqueda' %}">Buscar</a></li>
-                    {% if user.profile %}
-                        <li><a href="{% url 'detalle_profile' user.profile.id %}">Mi Perfil</a></li>
-                    {% endif %}
+                    <li><a href="{% url 'mi_perfil' %}">Mi Perfil</a></li>
                 <li>
                     <form action="{% url 'logout' %}" method="post">
                         {% csrf_token %}
