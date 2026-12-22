@@ -6,8 +6,8 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
 #PROFILE
 
-"""Formulario para editar la biografía y subir la foto de perfil."""
 class ProfileForm(forms.ModelForm):
+    """Formulario para editar la biografía y subir la foto de perfil."""
     photo = forms.FileField(required = False, label = "Foto de perfil")
     class Meta:
         model = Profile
@@ -17,8 +17,8 @@ class ProfileForm(forms.ModelForm):
 
 #CHARACTER
 
-"""Formulario para crear o editar la ficha de un personaje de D&D."""
 class CharacterForm(forms.ModelForm):
+    """Formulario para crear o editar la ficha de un personaje de D&D."""
     avatar = forms.FileField(required = True, label = "Avatar")
     class Meta:
         model = Character
@@ -49,8 +49,8 @@ class CharacterForm(forms.ModelForm):
 
 #POST
 
-"""Formulario para publicar o editar una crónica en el tablón."""
 class PostForm(forms.ModelForm):
+    """Formulario para publicar o editar una crónica en el tablón."""
     image = forms.FileField(required = False, label = "Imagen")
     class Meta:
         model = Post
@@ -69,8 +69,8 @@ class PostForm(forms.ModelForm):
 
 #COMMENT
 
-"""Formulario rápido para añadir un comentario a un post."""
 class CommentForm(forms.ModelForm):
+    """Formulario rápido para añadir un comentario a un post."""
     class Meta:
         model = Comment
         fields = ["content"]
@@ -79,8 +79,8 @@ class CommentForm(forms.ModelForm):
 
 #MENSAJES
 
-"""Formulario para enviar susurros filtrando destinatarios permitidos."""
 class MessageForm(forms.ModelForm):
+    """Formulario para enviar susurros filtrando destinatarios permitidos."""
     class Meta:
         model = Message
         fields = ["content", "receiver"]
@@ -103,8 +103,8 @@ class MessageForm(forms.ModelForm):
 
 #CUSTOM LOGIN FORM
 
-"""Formulario de inicio de sesión personalizado con mensajes de error en español."""
 class CustomLoginForm(AuthenticationForm):
+    """Formulario de inicio de sesión personalizado con mensajes de error en español."""
     error_messages = {
         "invalid_login": "Las credenciales no coinciden con ninguna cuenta",
         "inactive": "Esta cuenta está desactivada.",
@@ -112,8 +112,8 @@ class CustomLoginForm(AuthenticationForm):
 
 #CUSTOM REGISTRO FORM
 
-"""Formulario de registro personalizado con mensajes de error en español."""
 class CustomRegistroForm(UserCreationForm):
+    """Formulario de registro personalizado con mensajes de error en español."""
     error_messages = {
         "password_mismatch": "Las contraseñas que escribiste no son iguales",
     }
