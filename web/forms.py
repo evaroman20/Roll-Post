@@ -42,10 +42,10 @@ class CharacterForm(forms.ModelForm):
             "backstory": forms.Textarea(attrs = {"rows": 5, "placeholder": "¿De dónde viene? ¿Qué busca? ¿Objetivo? Cuenta tu historia aquí."}),
         }
 
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            if self.isinstance and self.instance.pk:
-                self.fields["avatar"].required = False
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.fields["avatar"].required = False
 
 #POST
 

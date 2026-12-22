@@ -1,11 +1,12 @@
 """Vistas de la aplicación Roll & Post (tablón, gremio, perfiles y susurros)."""
 from django.shortcuts import render, get_object_or_404, redirect
+from django.views.decorators.http import require_POST
 from django.db.models import Q
 from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Like, Message, Follow
-from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
+from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, CustomRegistroForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 import base64
@@ -59,15 +60,7 @@ def vista_tablon(request):
         post = Post.objects.filter(user__seguidores__follower = request.user).order_by("-created_at")
     else:
         post = Post.objects.all().order_by("-created_at")
-    query = request.GET.get("q", "").strip()
-    usuarios_encontrados = []
-    if query: 
-        if not request.user.is_authenticated:
-            return redirect("login")
-        usuarios_encontrados = User.objects.filter(username__icontains = query).exclude(id = request.user.id).select_related("profile")
-    post_form = PostForm(user = request.user) if request.user.is_authenticated else None
     comment_form = CommentForm()
-    mis_personajes = Character.objects.filter(user = request.user) if request.user.is_authenticated else []
     return render(request, "post/tablon.html", {
         "posts": post,
         "comment_form": comment_form,
@@ -107,10 +100,10 @@ def vista_crear_post(request):
                 except Formato_Imagen_Malo as e:
                     logging.warning(f"Formato inválido al crear post.")
                     messages.error(request, str(e))
-                    return redirect("tablon")
+                    return volver()
             post.save()
             logging.info(f"Post {post.id} creado por {request.user.username}")
-            return redirect("tablon")
+            return volver()
     else:
         form = PostForm(user = request.user)
     return render (request, "post/formulario.html", {"form": form})
@@ -130,10 +123,10 @@ def vista_editar_post(request, id_post):
                 except Formato_Imagen_Malo as e:
                     logging.warning(f"Formato inválido al editar post.")
                     messages.error(request, str(e))
-                    return redirect("tablon")
+                    return volver()
             post.save()
             logging.info(f"Post {post.id} editado por {request.user.username}")
-            return redirect("tablon")
+            return volver()
     else:
         form = PostForm(instance = post_viejo, user = request.user)
     return render(request, "post/formulario.html", {"form": form})
@@ -149,13 +142,14 @@ def borrar_post(request, id_post):
     return render(request, "post/confirmar_borrado.html", {"post": post})
 
 """Añade o quita una inspiración (like) en la publicación indicada."""
+@require_POST
 @login_required
 def toggle_like(request, id_post):
     post = get_object_or_404(Post, id = id_post)
     like, creado = Like.objects.get_or_create(user = request.user, post = post)
     if not creado:
         like.delete()
-    return redirect("tablon")
+    return volver()
 
 """Añade un comentario nuevo a una publicación del tablón."""
 @login_required
@@ -169,7 +163,7 @@ def crear_comentario(request, id_post):
             comment.post = post
             comment.save()
             logging.info(f"Comentario en post {post.id} creado por {request.user.username}")
-    return redirect("tablon")
+    return volver()
 
 # VISTAS DE PROFILES
 
@@ -262,7 +256,7 @@ def vista_crear_characters(request):
                 except Formato_Imagen_Malo as e:
                     logging.warning(f"Formato inválido al crear personaje ({request.user.username}")
                     messages.error(request, str(e))
-                    return redirect("tablon")
+                    return volver()
             character.save()
             logging.info(f"Personaje '{character.name}' creado por {request.user.username}")
             return redirect("gremio")
@@ -285,7 +279,7 @@ def vista_editar_characters(request, id_character):
                 except Formato_Imagen_Malo as e:
                     logging.warning(f"Formato inválido al editar personaje ({request.user.username}")
                     messages.error(request, str(e))
-                    return redirect("tablon")
+                    return volver()
             character.save()
             logging.info(f"Personaje '{character.name}' editado por {request.user.username}")
             return redirect("detalle_character", id_character = character_viejo.id)
