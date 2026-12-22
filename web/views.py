@@ -11,8 +11,12 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 import base64
 import logging
+import os
 
-logging.basicConfig(filename = "rollpost.log", level = logging.INFO, format = "%(asctime)s - %(levelname)s - %(message)s", encoding = "utf-8")
+if os.environ.get("VERCEL"):
+    logging.basicConfig(level=logging.INFO)
+else:
+    logging.basicConfig(filename = "rollpost.log", level = logging.INFO, format = "%(asctime)s - %(levelname)s - %(message)s", encoding = "utf-8")
 
 class Formato_Imagen_Malo(Exception):
     pass
