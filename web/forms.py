@@ -139,6 +139,7 @@ class CustomRegistroForm(UserCreationForm):
         labels = {"username": "Nombre de usuario"}
 
     def __init__(self, *args, **kwargs):
+        """Inicializa el formulario personalizando los mensajes de error del campo username."""
         super().__init__(*args, **kwargs)
         self.fields["username"].error_messages = {
             "unique": "Ese nombre de usuario ya está ocupado",
@@ -146,6 +147,7 @@ class CustomRegistroForm(UserCreationForm):
         }
 
     def save(self, commit=True):
+        """Guarda el nuevo usuario y crea su perfil asociado si commit es True."""
         user = super().save(commit=commit)
         if commit:
             Profile.objects.get_or_create(user=user)

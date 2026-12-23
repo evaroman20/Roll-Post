@@ -1,6 +1,6 @@
+"""Registro de modelos en el panel de administración de Django."""
 from django.contrib import admin
 from .models import Profile, Character, Post, Like, Comment, Message, Follow
-"""Registro de modelos en el panel de administración de Django."""
 
 admin.site.register(Profile)
 admin.site.register(Character)
