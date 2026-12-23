@@ -1,5 +1,5 @@
 """
-ASGI config for loop_core project.
+ASGI config for roll_and_post_core project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
