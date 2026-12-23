@@ -2,9 +2,9 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .views import imagen_a_base64, Formato_Imagen_Malo
+from .views import imagen_a_base64, FormatoImagenMalo
 
-class Imagen_Base64_Tests(TestCase):
+class ImagenBase64Tests(TestCase):
     """Pruebas para la conversión y validación de imágenes a Base64."""
 
     def test_imagen_vacia_devuelve_none(self):
@@ -12,13 +12,13 @@ class Imagen_Base64_Tests(TestCase):
         self.assertIsNone(imagen_a_base64(None))
 
     def test_formato_no_admitido_excepcion(self):
-        """Comprueba que un archivo no válido lanza Formato_Imagen_Malo."""
+        """Comprueba que un archivo no válido lanza FormatoImagenMalo."""
         archivo_malo = SimpleUploadedFile(
             "documento.txt",
             b"contenido de prueba",
             content_type = "text/plain",
         )
-        with self.assertRaises(Formato_Imagen_Malo):
+        with self.assertRaises(FormatoImagenMalo):
             imagen_a_base64(archivo_malo)
 
     def test_formato_si_admitido(self):

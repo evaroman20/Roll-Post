@@ -18,7 +18,9 @@ if os.environ.get("VERCEL"):
 else:
     logging.basicConfig(filename = "rollpost.log", level = logging.INFO, format = "%(asctime)s - %(levelname)s - %(message)s", encoding = "utf-8")
 
-class Formato_Imagen_Malo(Exception):
+
+class FormatoImagenMalo(Exception):
+    """Excepción lanzada cuando una imagen subida no tiene un formato permitido."""
     pass
 
 FORMATOS_PERMITIDOS = ("image/jpeg", "image/png", "image/webp")
@@ -28,9 +30,7 @@ def imagen_a_base64(archivo):
     if not archivo:
         return None
     if archivo.content_type not in FORMATOS_PERMITIDOS:
-        raise Formato_Imagen_Malo(
-            f"Este formato de imagen no está admitido."
-        )
+        raise FormatoImagenMalo("Este formato de imagen no está admitido.")
     datos = base64.b64encode(archivo.read()).decode("utf-8")
     return f"data:{archivo.content_type};base64,{datos}"
 
@@ -101,8 +101,8 @@ def vista_crear_post(request):
             if archivo_subido:
                 try:
                     post.image = imagen_a_base64(archivo_subido)
-                except Formato_Imagen_Malo as e:
-                    logging.warning(f"Formato inválido al crear post.")
+                except FormatoImagenMalo as e:
+                    logging.warning("Formato inválido al crear post.")
                     messages.error(request, str(e))
                     return volver()
             post.save()
@@ -124,8 +124,8 @@ def vista_editar_post(request, id_post):
             if archivo_subido:
                 try:
                     post.image = imagen_a_base64(archivo_subido)
-                except Formato_Imagen_Malo as e:
-                    logging.warning(f"Formato inválido al editar post.")
+                except FormatoImagenMalo as e:
+                    logging.warning("Formato inválido al editar post.")
                     messages.error(request, str(e))
                     return volver()
             post.save()
@@ -220,7 +220,7 @@ def vista_editar_profile(request):
             if archivo_subido:
                 try:
                     profile.photo = imagen_a_base64(archivo_subido)
-                except Formato_Imagen_Malo as e:
+                except FormatoImagenMalo as e:
                     logging.warning(f"Formato inválido al editar perfil ({request.user.username}")
                     messages.error(request, str(e))
                     return redirect("tablon")
@@ -257,7 +257,7 @@ def vista_crear_characters(request):
             if character_subido:
                 try:
                     character.avatar = imagen_a_base64(character_subido)
-                except Formato_Imagen_Malo as e:
+                except FormatoImagenMalo as e:
                     logging.warning(f"Formato inválido al crear personaje ({request.user.username}")
                     messages.error(request, str(e))
                     return volver()
@@ -280,7 +280,7 @@ def vista_editar_characters(request, id_character):
             if character_subido:
                 try:
                     character.avatar = imagen_a_base64(character_subido)
-                except Formato_Imagen_Malo as e:
+                except FormatoImagenMalo as e:
                     logging.warning(f"Formato inválido al editar personaje ({request.user.username}")
                     messages.error(request, str(e))
                     return volver()
@@ -296,9 +296,9 @@ def borrar_characters(request, id_character):
     """Elimina un personaje perteneciente al usuario tras confirmación."""
     character = get_object_or_404(Character, id = id_character, user = request.user)
     if request.method == "POST":
-            character.delete()
-            logging.info(f"Personaje ({id_character}) borrado por {request.user.username}")
-            return redirect("gremio")
+        character.delete()
+        logging.info(f"Personaje ({id_character}) borrado por {request.user.username}")
+        return redirect("gremio")
     return render(request, "character/confirmar_borrado.html", {"character": character})
 
 # VISTAS DE MENSAJES
