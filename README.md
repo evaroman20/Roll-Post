@@ -15,7 +15,7 @@ Red social sencilla desarrollada con Django como proyecto final para la comunida
 
 1) Clonar el repositorio (o abrir la carpeta del proyecto):
     
-    git clone https://github.com/evaroman20/Roll&Post.git
+    git clone https://github.com/evaroman20/Roll-Post.git
     cd Roll-Post
 
 2) Crear y activar el entorno virtual (venv):
@@ -39,6 +39,6 @@ Red social sencilla desarrollada con Django como proyecto final para la comunida
 
     python manage.py runserver
 
-7) Ejecutar los tests:
+7) Ejecutar los tests (opcional, en caso de que querer probar los tests):
 
     python manage.py test
