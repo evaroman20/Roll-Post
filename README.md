@@ -39,6 +39,6 @@ Red social sencilla desarrollada con Django como proyecto final para la comunida
 
     python manage.py runserver
 
-7) Ejecutar los tests (opcional, en caso de que querer probar los tests):
+7) Ejecutar los tests (opcional):
 
     python manage.py test
