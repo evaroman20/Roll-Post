@@ -9,4 +9,3 @@ admin.site.register(Like)
 admin.site.register(Comment)
 admin.site.register(Message)
 admin.site.register(Follow)
-

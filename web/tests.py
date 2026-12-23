@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
 from .views import imagen_a_base64, FormatoImagenMalo
 
+
 class ImagenBase64Tests(TestCase):
     """Pruebas para la conversión y validación de imágenes a Base64."""
 
@@ -16,7 +17,7 @@ class ImagenBase64Tests(TestCase):
         archivo_malo = SimpleUploadedFile(
             "documento.txt",
             b"contenido de prueba",
-            content_type = "text/plain",
+            content_type="text/plain",
         )
         with self.assertRaises(FormatoImagenMalo):
             imagen_a_base64(archivo_malo)
@@ -26,10 +27,11 @@ class ImagenBase64Tests(TestCase):
         archivo_bueno = SimpleUploadedFile(
             "foto.png",
             b"datos_png",
-            content_type = "image/png",
+            content_type="image/png",
         )
         resultado = imagen_a_base64(archivo_bueno)
         self.assertTrue(resultado.startswith("data:image/png;base64,"))
+
 
 class Vistas(TestCase):
     """Pruebas de respuesta básica de las vistas públicas."""
