@@ -306,8 +306,7 @@ def vista_editar_characters(request, id_character):
     character_viejo = get_object_or_404(
         Character, id=id_character, user=request.user)
     if request.method == "POST":
-        form = CharacterForm(request.POST, request.FILES,
-                             instance=character_viejo)
+        form = CharacterForm(request.POST, request.FILES, instance=character_viejo)
         if form.is_valid():
             character = form.save(commit=False)
             character_subido = request.FILES.get("avatar")
@@ -357,8 +356,7 @@ def vista_susurros(request):
     if request.method == "POST" and chat_activo:
         contenido = request.POST.get("content", "").strip()
         if contenido:
-            Message.objects.create(sender=request.user,
-                                   receiver=chat_activo, content=contenido)
+            Message.objects.create(sender=request.user, receiver=chat_activo, content=contenido)
             logging.info(
                 f"Susurro enviado de {request.user.username} a {chat_activo.username}")
         return redirect(f"{reverse('susurros')}?con={chat_activo.username}")
