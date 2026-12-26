@@ -475,7 +475,7 @@ form label {
 
 .tablon-tabs .tab {
     padding: 8px 18px;
-    border: 1px solid #8B6D43;
+    border: 1px solid #1E2B16;
     border-radius: 4px;
     text-decoration: none;
     color: inherit;
@@ -483,7 +483,7 @@ form label {
 }
 
 .tablon-tabs .tab.activo {
-    background-color: #8C2323;
+    background-color: #6E8A52;
     color: #FAF4E6;
-    border-color: #8C2323;
+    border-color: #6E8A52;
 }
