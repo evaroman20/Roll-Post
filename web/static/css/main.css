@@ -329,8 +329,8 @@ select::placeholder {
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: #4F7F7A;
-    border: 3px solid #ECE4D3;
+    background: #ECE4D3;
+    border: 3px solid #4F7F7A;
     margin: 0 auto 0.6rem;
     overflow: hidden;
     display: flex;
@@ -339,7 +339,7 @@ select::placeholder {
     font-family: "Grenze", Georgia, serif;
     font-size: 24px;
     font-weight: bold;
-    color: #ECE4D3;
+    color: #4F7F7A;
 }
 
 .avatar-circulo img {
@@ -348,10 +348,10 @@ select::placeholder {
     object-fit: cover;
 }
 
-.avatar-goblin { background: #6E8A52; }
-.avatar-rata { background: #A4663F; }
-.avatar-terror { background: #7D5C73; }
-.avatar-leyenda { background: #4F7F7A; }
+.avatar-goblin { border-color: #6E8A52; color: #6E8A52; }
+.avatar-rata { border-color: #A4663F; color: #A4663F;}
+.avatar-terror { border-color: #7D5C73; color: #7D5C73; }
+.avatar-leyenda { border-color: #4F7F7A; color: #4F7F7A;}
 
 form.caja-form {
     background: #47484B;
@@ -465,4 +465,25 @@ form label {
     background-color: #DEF7EC;
     color: #03543F;
     border: 1px solid #84E1BC;
+}
+
+.tablon-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tablon-tabs .tab {
+    padding: 8px 18px;
+    border: 1px solid #8B6D43;
+    border-radius: 4px;
+    text-decoration: none;
+    color: inherit;
+    font-weight: 600;
+}
+
+.tablon-tabs .tab.activo {
+    background-color: #8C2323;
+    color: #FAF4E6;
+    border-color: #8C2323;
 }

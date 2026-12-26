@@ -5,6 +5,16 @@
         <h2>Tablón de Misiones</h2>
         {% if user.is_authenticated %}
             <a href="{% url 'crear_post' %}" class="btn">+ Nueva Crónica</a>
+        <div class="tablon-tabs">
+            <a href="{% url 'tablon' %}?ver=todos"
+                class="tab {% if ver == 'todos' %}activo{% endif %}">
+                Todos
+            </a>
+            <a href="{% url 'tablon' %}?ver=siguiendo"
+                class="tab {% if ver == 'siguiendo' %}activo{% endif %}">
+                Siguiendo
+            </a>
+        </div>
         {% endif %}
     </div>
 
