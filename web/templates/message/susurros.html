@@ -31,7 +31,12 @@
 
             <form class="caja-form" method="post" action="?con={{ chat_activo.username }}">
                 {% csrf_token %}
-                <textarea name="content" rows="3" placeholder="Escribe un susurro." required></textarea>
+                {{ form.content }}
+                {% if form.content.errors %}
+                    <div class="errores">
+                        {{ form.content.errors }}
+                    </div>
+                {% endif %}
                 <button type="submit" class="btn" style="margin-top: 0.8rem;">Enviar susurro</button>
             </form>
         {% endif %}

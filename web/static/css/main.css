@@ -487,3 +487,16 @@ form label {
     color: #FAF4E6;
     border-color: #6E8A52;
 }
+
+.errores {
+    margin-top: 0.4rem;
+}
+
+.errores .errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: #dc2626;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
