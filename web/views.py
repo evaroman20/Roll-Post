@@ -19,14 +19,11 @@ else:
     logging.basicConfig(filename="rollpost.log", level=logging.INFO,
                         format="%(asctime)s - %(levelname)s - %(message)s", encoding="utf-8")
 
-
 class FormatoImagenMalo(Exception):
     """Excepción lanzada cuando una imagen subida no tiene un formato permitido."""
     pass
 
-
 FORMATOS_PERMITIDOS = ("image/jpeg", "image/png", "image/webp")
-
 
 def imagen_a_base64(archivo):
     """Convierte un archivo de imagen subido a una cadena Data URI en Base64."""
