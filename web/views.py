@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Like, Message, Follow
-from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, CustomRegistroForm
+from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 import base64
@@ -343,20 +343,25 @@ def vista_susurros(request):
         chat_activo = contactos.first()
 
     if request.method == "POST" and chat_activo:
-        contenido = request.POST.get("content", "").strip()
-        if contenido:
-            Message.objects.create(sender=request.user, receiver=chat_activo, content=contenido)
-            logging.info(
-                f"Susurro enviado de {request.user.username} a {chat_activo.username}")
-        return redirect(f"{reverse('susurros')}?con={chat_activo.username}")
+        form = MessageForm(request.POST)
+        if form.is_valid():
+            mensaje = form.save(commit = False)
+            mensaje.sender = request.user
+            mensaje.receiver = chat_activo
+            mensaje.save()
+            logging.info(f"Susurro enviado de {request.user.username} a {chat_activo.username}")
+            return redirect(f"{reverse('susurros')}?con={chat_activo.username}")
+    else:
+        form = MessageForm()
 
     mensajes = []
     if chat_activo:
-        mensajes = Message.objects.filter(Q(sender=request.user) & Q(receiver=chat_activo) | Q(
-            sender=chat_activo) & Q(receiver=request.user)).order_by("created_at")
+        mensajes = Message.objects.filter(Q(sender=request.user) & Q(receiver=chat_activo) 
+        | Q(sender=chat_activo) & Q(receiver=request.user)).order_by("created_at")
 
     return render(request, "message/susurros.html", {
         "contactos": contactos,
         "chat_activo": chat_activo,
         "mensajes": mensajes,
+        "form": form,
     })
