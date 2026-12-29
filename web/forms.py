@@ -97,22 +97,9 @@ class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
         fields = ["content", "receiver"]
-        labels = {
-            "content": "Mensaje",
-            "receiver": "Destinatario",
-        }
         widgets = {"content": forms.Textarea(
             attrs={"rows": 4, "placeholder": "Escribe en voz baja…"})}
 
-    def __init__(self, *args, **kwargs):
-        user = kwargs.pop("user", None)
-        destinatarios = kwargs.pop("destinatarios", None)
-        super().__init__(*args, **kwargs)
-        self.fields["receiver"].empty_label = "Elige un aventurero"
-        if destinatarios is not None:
-            self.fields["receiver"].queryset = destinatarios
-        elif user:
-            self.fields["receiver"].queryset = User.objects.exclude(id=user.id)
 
 
 # CUSTOM LOGIN FORM
