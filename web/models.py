@@ -151,7 +151,7 @@ class Comment(models.Model):
 class Message(models.Model):
     """Mensaje privado enviado entre dos usuarios."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    content = models.TextField(blank=True, default="")
+    content = models.TextField(default="")
     created_at = models.DateTimeField(auto_now_add=True)
     sender = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="mensajes_enviados")

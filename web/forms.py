@@ -96,7 +96,7 @@ class MessageForm(forms.ModelForm):
     """Formulario para enviar susurros filtrando destinatarios permitidos."""
     class Meta:
         model = Message
-        fields = ["content", "receiver"]
+        fields = ["content"]
         widgets = {"content": forms.Textarea(
             attrs={"rows": 4, "placeholder": "Escribe en voz baja…"})}
 
