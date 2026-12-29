@@ -92,13 +92,6 @@ def busqueda(request):
     })
 
 
-def con_like(request):
-    """Devuelve el conjunto de IDs de publicaciones a las que el usuario ha dado like."""
-    if not request.user.is_authenticated:
-        return set()
-    return set(Like.objects.filter(user=request.user).values_list("post_id", flat=True))
-
-
 @login_required
 def vista_crear_post(request):
     """Crea una nueva publicación en el tablón, con soporte de imagen en Base64."""

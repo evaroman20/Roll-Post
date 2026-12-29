@@ -28,7 +28,7 @@ class CharacterForm(forms.ModelForm):
     class Meta:
         model = Character
         fields = ["name", "race", "character_class", "level", "backstory", "strength",
-                  "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
+        "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
         labels = {
             "name": "Nombre del personaje",
             "race": "Raza",
