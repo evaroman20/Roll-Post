@@ -224,7 +224,6 @@ def vista_detalle_profile(request, id_profile):
         "es_mio": es_mio,
         "lo_sigo": lo_sigo,
         "comment_form": CommentForm(),
-        "con_like": con_like,
         "num_seguidores": profile_seleccionado.user.seguidores.count(),
         "num_siguiendo": profile_seleccionado.user.siguiendo.count(),
     })
@@ -342,8 +341,8 @@ def borrar_characters(request, id_character):
 @login_required
 def vista_susurros(request):
     """Muestra el historial de mensajes privados y el formulario para enviar susurros."""
-    contactos = User.objects.filter(Q(seguidores__follower=request.user) | Q(mensajes_enviados__receiver=request.user) | Q(
-        mensajes_enviados__sender=request.user)).exclude(id=request.user.id).distinct().order_by("username")
+    contactos = User.objects.filter(Q(seguidores__follower=request.user) | Q(mensajes_enviados__receiver=request.user) 
+    | Q(mensajes_recibidos__sender=request.user)).exclude(id=request.user.id).distinct().order_by("username")
     username_activo = request.GET.get("con") or request.GET.get("stop")
     chat_activo = contactos.filter(username=username_activo).first()
 
