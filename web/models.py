@@ -66,11 +66,11 @@ class Character(models.Model):
         return self._TITULOS_STATS[stat_mayor]
 
     @property
-    def rango_aventurero(self):
+    def rango_stats(self):
         return self._obtener_rango()[0]
         
     @property
-    def rango_slug(self):
+    def rango_platilla(self):
         return self._obtener_rango()[1]
         
 
