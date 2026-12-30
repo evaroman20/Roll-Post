@@ -50,7 +50,7 @@ class CharacterForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance and not self.instance._state.adding:
+        if not self.instance._state.adding:
             self.fields["avatar"].required = False
 
 # POST
@@ -85,7 +85,7 @@ class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ["content"]
-        label = {"content": ""}
+        labels = {"Comentario": ""}
         widgets = {"content": forms.TextInput(
             attrs={"placeholder": "Escribe un comentario..."})}
 
