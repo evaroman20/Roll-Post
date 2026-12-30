@@ -37,8 +37,8 @@ class Publicacion():
         self.autor = autor
         self.contenido = contenido
         self.personaje = personaje
-        self.like = set()
-        self.comentario = []
+        self.likes = set()
+        self.comentarios = []
 
     def dar_like(self, username):
         if username in self.likes:
