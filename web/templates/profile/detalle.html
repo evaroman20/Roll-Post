@@ -31,7 +31,7 @@
                             <button type="submit" class="btn">Seguir</button>
                         {% endif %}
                     </form>
-                    <a href="{% url 'susurros' %}?stop={{ profile.user.username }}" class="btn btn-secundario">Susurrar</a>
+                    <a href="{% url 'susurros' %}?con={{ profile.user.username }}" class="btn btn-secundario">Susurrar</a>
                 {% endif %}
             </div>
         </div>

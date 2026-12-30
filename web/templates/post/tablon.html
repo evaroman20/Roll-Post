@@ -28,12 +28,7 @@
                             como <a href="{% url 'detalle_character' post.character.id %}">{{ post.character.name }}</a>,
                             {{ post.character.race }} {{ post.character.character_class }}
                         </span>
-                        <span class="badge-rango"-{{ post.character.rango_aventurero }}>
-                            {% if post.character.level <= 4 %}Carne de Goblin
-                            {% elif post.character.level <= 9 %}Cazarratas de Taberna
-                            {% elif post.character.level <= 14 %}Terror de Mazmorras
-                            {% else %}Leyenda del Crítico{% endif %}
-                        </span>
+                        <span class="badge-rango">{{ post.character.rango_aventurero }}</span>
                     {% endif %}
                 </div>
 
@@ -54,10 +49,10 @@
                 {% if user.is_authenticated %}
                     <form action="{% url 'toggle_like' post.id %}" method="post">
                         {% csrf_token %}
-                        <button type="submit" class="btn-like">🎲 {{ post.like_set.count }} inspiraciones</button>
+                        <button type="submit" class="btn-like">🎲 {{ post.total_likes }} inspiraciones</button>
                     </form>
                 {% else %}
-                    <span style="color: #A6CF8A">🎲 {{ post.like_set.count }} inspiraciones</span>
+                    <span style="color: #A6CF8A">🎲 {{ post.total_likes }} inspiraciones</span>
                 {% endif %}
                 <span> {{ post.comment_set.count }} comentarios</span>
             </div>
