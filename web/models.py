@@ -87,10 +87,9 @@ class Character(models.Model):
         ]
 
         resultado = []
-        for abreviatura, nombre, valor in datos:
+        for abreviatura, valor in datos:
             resultado.append({
                 "abreviatura": abreviatura,
-                "nombre": nombre,
                 "valor": valor,
                 "modificador": self._calcular_modificador(valor),
             })
