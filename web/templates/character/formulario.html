@@ -5,6 +5,6 @@
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit" class="btn">Guardar personaje</button>
-        <button type="button" onclick="window.history.back();" class="btn btn-secundario">Cancelar</button>
+        <a href="{% url 'gremio.html' %}" class="btn btn-secundario">Cancelar</a>
     </form>
 {% endblock %}

@@ -15,6 +15,6 @@
                 Publicar crónica
             {% endif %}
         </button>
-        <button type="button" onclick="window.history.back();" class="btn btn-secundario">Cancelar</button>
+        <a href="{% url 'tablon.html' %}" class="btn btn-secundario">Cancelar</a>
     </form>
 {% endblock %}
