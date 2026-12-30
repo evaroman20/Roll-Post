@@ -63,7 +63,7 @@ class Character(models.Model):
             "charisma": self.charisma,
         }
 
-        if len(set(stats.values())) == 10:
+        if set(stats.values()) == {10}:
             return "Aventurero Equilibrado", "equilibrado"
 
         stat_mayor = max(stats, key=stats.get)
