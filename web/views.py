@@ -93,7 +93,7 @@ def busqueda(request):
 
 
 @login_required
-def vista_crear_post(request):
+def vista_crear_post(request, id_post):
     """Crea una nueva publicación en el tablón, con soporte de imagen en Base64."""
     if request.method == "POST":
         form = PostForm(request.POST, request.FILES, user=request.user)
@@ -109,7 +109,7 @@ def vista_crear_post(request):
                     messages.error(request, str(e))
                     return volver()
             post.save()
-            logging.info(f"Post {post.id} creado por {request.user.username}")
+            logging.info(f"Post {id_post} creado por {request.user.username}")
             return volver()
     else:
         form = PostForm(user=request.user)
@@ -133,7 +133,7 @@ def vista_editar_post(request, id_post):
                     messages.error(request, str(e))
                     return volver()
             post.save()
-            logging.info(f"Post {post.id} editado por {request.user.username}")
+            logging.info(f"Post {id_post} editado por {request.user.username}")
             return volver()
     else:
         form = PostForm(instance=post_viejo, user=request.user)
@@ -146,8 +146,8 @@ def borrar_post(request, id_post):
     post = get_object_or_404(Post, id=id_post, user=request.user)
     if request.method == "POST":
         post.delete()
-        logging.info(f"Post {post.id} borrado por {request.user.username}")
-        return redirect("tablon")
+        logging.info(f"Post {id_post} borrado por {request.user.username}")
+        return volver()
     return render(request, "post/confirmar_borrado.html", {"post": post})
 
 
@@ -174,7 +174,7 @@ def crear_comentario(request, id_post):
             comment.post = post
             comment.save()
             logging.info(
-                f"Comentario en post {post.id} creado por {request.user.username}")
+                f"Comentario en post {id_post} creado por {request.user.username}")
     return volver()
 
 # VISTAS DE PROFILES
@@ -216,7 +216,6 @@ def vista_detalle_profile(request, id_profile):
         "posts": post_user,
         "es_mio": es_mio,
         "lo_sigo": lo_sigo,
-        "comment_form": CommentForm(),
         "num_seguidores": profile_seleccionado.user.seguidores.count(),
         "num_siguiendo": profile_seleccionado.user.siguiendo.count(),
     })
@@ -336,10 +335,10 @@ def vista_susurros(request):
     """Muestra el historial de mensajes privados y el formulario para enviar susurros."""
     contactos = User.objects.filter(Q(seguidores__follower=request.user) | Q(mensajes_enviados__receiver=request.user) 
     | Q(mensajes_recibidos__sender=request.user)).exclude(id=request.user.id).distinct().order_by("username")
-    username_activo = request.GET.get("con") or request.GET.get("stop")
+    username_activo = request.GET.get("con")
     chat_activo = contactos.filter(username=username_activo).first()
 
-    if not chat_activo and contactos.exists():
+    if not chat_activo:
         chat_activo = contactos.first()
 
     if request.method == "POST" and chat_activo:
