@@ -35,9 +35,9 @@ def imagen_a_base64(archivo):
     return f"data:{archivo.content_type};base64,{datos}"
 
 
-def volver(por_defecto="tablon"):
+def volver():
     """Redirige a la vista indicada por defecto (por defecto, el tablón)."""
-    return redirect(por_defecto)
+    return redirect("tablon")
 
 
 def vista_inicio(request):
