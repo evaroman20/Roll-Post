@@ -47,7 +47,7 @@ class Publicacion():
             self.likes.add(username)
 
     def escribir_comentario(self, username, texto):
-        self.comentarios.append(username, texto)
+        self.comentarios.append((username, texto))
 
 
 class Mensaje():
