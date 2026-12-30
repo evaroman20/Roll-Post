@@ -1,4 +1,3 @@
-"""Modelos de datos de la red social Roll & Post."""
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
@@ -6,14 +5,12 @@ from django.core.validators import RegexValidator, MinValueValidator, MaxValueVa
 
 
 class Profile(models.Model):
-    """Perfil de usuario con biografía y foto en Base64"""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     bio = models.TextField(blank=True, default="")
     photo = models.TextField(blank=True, default="")
     user = models.OneToOneField(User, on_delete=models.CASCADE)
 
     def __str__(self):
-        """Devuelve una representación legible del perfil."""
         return f"Hoja de {self.user.username}."
 
 
@@ -26,7 +23,6 @@ validadores_rango = [MinValueValidator(1), MaxValueValidator(20)]
 
 
 class Character(models.Model):
-    """Personaje de D&D asociado a un usuario, con atributos y rango."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=100, validators=[validador_nombre])
@@ -85,7 +81,6 @@ class Character(models.Model):
 
     @property
     def atributos(self):
-        """Devuelve la lista de características de D&D con su modificador calculado."""
         datos = [
             ("FUE", self.strength),
             ("DES", self.dexterity),
@@ -105,12 +100,10 @@ class Character(models.Model):
         return resultado
 
     def __str__(self):
-        """Devuelve una representación legible del personaje."""
         return f"{self.name}, {self.race} {self.character_class} de Nv.{self.level} ({self.rango_aventurero})."
 
 
 class Post(models.Model):
-    """Publicación del tablón, opcionalmente vinculada a un personaje."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     content = models.TextField(blank=True, default="")
     image = models.TextField(blank=True, null=True)
@@ -120,17 +113,14 @@ class Post(models.Model):
         Character, on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
-        """Devuelve una representación legible del post."""
         return f"Crónica de {self.user.username} ({self.created_at:%d/%m/%Y})."
 
     @property
     def total_likes(self):
-        """Devuelve la cuenta de likes."""
         return self.like_set.count()
 
 
 class Like(models.Model):
-    """Like único de un usuario sobre una publicación."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -139,12 +129,10 @@ class Like(models.Model):
         unique_together = [["user", "post"]]
 
     def __str__(self):
-        """Devuelve una representación legible del like."""
         return f"Inspiración de {self.user.username} en {self.post.id}."
 
 
 class Comment(models.Model):
-    """Comentario realizado por un usuario en una publicación del tablón."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     content = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -152,12 +140,10 @@ class Comment(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
-        """Devuelve una representación legible del comentario."""
         return f"Comentario de {self.user.username} en {self.post.id}."
 
 
 class Message(models.Model):
-    """Mensaje privado enviado entre dos usuarios."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     content = models.TextField(default="")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -167,12 +153,10 @@ class Message(models.Model):
         User, on_delete=models.CASCADE, related_name="mensajes_recibidos")
 
     def __str__(self):
-        """Devuelve una representación legible del susurro."""
         return f"Susurro de {self.sender.username} a {self.receiver.username}."
 
 
 class Follow(models.Model):
-    """Relación de seguimiento entre un seguidor y un usuario seguido."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     follower = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="siguiendo")
@@ -184,5 +168,4 @@ class Follow(models.Model):
         unique_together = [["follower", "followed"]]
 
     def __str__(self):
-        """Devuelve una representación legible del follow entre usuarios."""
         return f"{self.follower.username} sigue a {self.followed.username}."

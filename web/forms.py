@@ -1,4 +1,3 @@
-"""Formularios de entrada y validación de la aplicación Roll & Post."""
 from django import forms
 from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Comment, Message
@@ -8,7 +7,6 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
 
 class ProfileForm(forms.ModelForm):
-    """Formulario para editar la biografía y subir la foto de perfil."""
     photo = forms.FileField(required=False, label="Foto de perfil")
 
     class Meta:
@@ -22,7 +20,6 @@ class ProfileForm(forms.ModelForm):
 
 
 class CharacterForm(forms.ModelForm):
-    """Formulario para crear o editar la ficha de un personaje de D&D."""
     avatar = forms.FileField(required=True, label="Avatar")
 
     class Meta:
@@ -57,7 +54,6 @@ class CharacterForm(forms.ModelForm):
 
 
 class PostForm(forms.ModelForm):
-    """Formulario para publicar o editar una crónica en el tablón."""
     image = forms.FileField(required=False, label="Imagen")
 
     class Meta:
@@ -81,7 +77,6 @@ class PostForm(forms.ModelForm):
 
 
 class CommentForm(forms.ModelForm):
-    """Formulario rápido para añadir un comentario a un post."""
     class Meta:
         model = Comment
         fields = ["content"]
@@ -93,7 +88,6 @@ class CommentForm(forms.ModelForm):
 
 
 class MessageForm(forms.ModelForm):
-    """Formulario para enviar susurros filtrando destinatarios permitidos."""
     class Meta:
         model = Message
         fields = ["content"]
@@ -105,7 +99,6 @@ class MessageForm(forms.ModelForm):
 # CUSTOM LOGIN FORM
 
 class CustomLoginForm(AuthenticationForm):
-    """Formulario de inicio de sesión personalizado con mensajes de error en español."""
     error_messages = {
         "invalid_login": "Las credenciales no coinciden con ninguna cuenta",
         "inactive": "Esta cuenta está desactivada.",
@@ -115,7 +108,6 @@ class CustomLoginForm(AuthenticationForm):
 
 
 class CustomRegistroForm(UserCreationForm):
-    """Formulario de registro personalizado con mensajes de error en español."""
     error_messages = {
         "password_mismatch": "Las contraseñas que escribiste no son iguales",
     }
@@ -126,7 +118,6 @@ class CustomRegistroForm(UserCreationForm):
         labels = {"username": "Nombre de usuario"}
 
     def __init__(self, *args, **kwargs):
-        """Inicializa el formulario personalizando los mensajes de error del campo username."""
         super().__init__(*args, **kwargs)
         self.fields["username"].error_messages = {
             "unique": "Ese nombre de usuario ya está ocupado",
@@ -134,7 +125,6 @@ class CustomRegistroForm(UserCreationForm):
         }
 
     def save(self, commit=True):
-        """Guarda el nuevo usuario y crea su perfil asociado si commit es True."""
         user = super().save(commit=commit)
         if commit:
             Profile.objects.get_or_create(user=user)
