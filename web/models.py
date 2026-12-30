@@ -78,12 +78,12 @@ class Character(models.Model):
     def atributos(self):
         """Devuelve la lista de características de D&D con su modificador calculado."""
         datos = [
-            ("FUE", "Fuerza", self.strength),
-            ("DES", "Destreza", self.dexterity),
-            ("CON", "Constitución", self.constitution),
-            ("INT", "Inteligencia", self.intelligence),
-            ("SAB", "Sabiduría", self.wisdom),
-            ("CAR", "Carisma", self.charisma),
+            ("FUE", self.strength),
+            ("DES", self.dexterity),
+            ("CON", self.constitution),
+            ("INT", self.intelligence),
+            ("SAB", self.wisdom),
+            ("CAR", self.charisma),
         ]
 
         resultado = []
