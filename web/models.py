@@ -70,7 +70,7 @@ class Character(models.Model):
         return self._obtener_rango()[0]
         
     @property
-    def rango_platilla(self):
+    def rango_plantilla(self):
         return self._obtener_rango()[1]
         
 
@@ -100,7 +100,7 @@ class Character(models.Model):
         return resultado
 
     def __str__(self):
-        return f"{self.name}, {self.race} {self.character_class} de Nv.{self.level} ({self.rango_aventurero})."
+        return f"{self.name}, {self.race} {self.character_class} de Nv.{self.level} ({self.rango_stats})."
 
 
 class Post(models.Model):

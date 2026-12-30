@@ -20,7 +20,7 @@
 
                 <b><a href="{% url 'detalle_character' char.id %}" style="color: #ECE4D3;">{{ char.name }}</a></b>
                 <div class="meta-suave">{{ char.race }} · {{char.character_class}} · nv {{ char.level }}</div>
-                <span class="badge-rango">{{ char.rango_aventurero }}</span>
+                <span class="badge-rango">{{ char.rango_stats }}</span>
             </article>
         {% empty %}
             <div class="tarjeta" style="grid-column: 1 / -1;">
