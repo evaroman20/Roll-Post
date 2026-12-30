@@ -339,7 +339,6 @@ select::placeholder {
     font-family: "Grenze", Georgia, serif;
     font-size: 24px;
     font-weight: bold;
-    color: #4F7F7A;
 }
 
 .avatar-circulo img {
@@ -348,10 +347,13 @@ select::placeholder {
     object-fit: cover;
 }
 
-.avatar-goblin { border-color: #6E8A52; color: #6E8A52; }
-.avatar-rata { border-color: #A4663F; color: #A4663F;}
-.avatar-terror { border-color: #7D5C73; color: #7D5C73; }
-.avatar-leyenda { border-color: #4F7F7A; color: #4F7F7A;}
+.avatar-fuerza { border-color: #6E8A52; color: #6E8A52; }
+.avatar-destreza { border-color: #A4663F; color: #A4663F;}
+.avatar-constitucion { border-color: #7D5C73; color: #7D5C73; }
+.avatar-inteligencia { border-color: #4F7F7A; color: #4F7F7A;}
+.avatar-sabiduria { border-color: #652060; color: #652060;}
+.avatar-carisma { border-color: #316226; color: #316226;}
+
 
 form.caja-form {
     background: #47484B;
