@@ -5,6 +5,6 @@
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit" class="btn">Guardar personaje</button>
-        <a href="{% url 'gremio.html' %}" class="btn btn-secundario">Cancelar</a>
+        <a href="{% url 'gremio' %}" class="btn btn-secundario">Cancelar</a>
     </form>
 {% endblock %}

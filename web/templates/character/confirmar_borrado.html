@@ -7,7 +7,7 @@
         <form method="post", style="display: flex; gap: 0.6rem;">
             {% csrf_token %}
             <button type="submit" class="btn-peligro">Sí, borrar</button>
-            <a href="{% url 'gremio.html' %}" class="btn btn-secundario">Cancelar</a>
+            <a href="{% url 'gremio' %}" class="btn btn-secundario">Cancelar</a>
         </form>
     </div>
 {% endblock %}
