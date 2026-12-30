@@ -37,37 +37,43 @@ class Character(models.Model):
     avatar = models.TextField(blank=True, default="")
     strength = models.IntegerField(default=10, validators=validadores_rango)
     dexterity = models.IntegerField(default=10, validators=validadores_rango)
-    constitution = models.IntegerField(
-        default=10, validators=validadores_rango)
-    intelligence = models.IntegerField(
-        default=10, validators=validadores_rango)
+    constitution = models.IntegerField(default=10, validators=validadores_rango)
+    intelligence = models.IntegerField(default=10, validators=validadores_rango)
     wisdom = models.IntegerField(default=10, validators=validadores_rango)
     charisma = models.IntegerField(default=10, validators=validadores_rango)
     is_public = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    _RANGOS_NIVEL = (
-        (5, "Carne de Goblin", "goblin"),
-        (10, "Cazarratas de Taberna", "rata"),
-        (15, "Terror de Mazmorras", "terror"),
-    )
-    _RANGO_MAXIMO = ("Leyenda del Crítico", "leyenda")
-
+    _TITULOS_STATS = {
+        "strength": ("Rompepuertas", "fuerza"),
+        "dexterity": ("Sombra silenciosa", "destreza"),
+        "constitution": ("Muralla viviente", "constitucion"),
+        "intelligence": ("Erudito arcano", "inteligencia"),
+        "wisdom": ("Oráculo del Grupo", "sabiduria"),
+        "charisma": ("Alma de Taberna", "carisma"),
+    }
+        
     def _obtener_rango(self):
-        for limite, nombre, slug in self._RANGOS_NIVEL:
-            if self.level < limite:
-                return nombre, slug
-        return self._RANGO_MAXIMO
+        stats = {
+            "strength": self.strength,
+            "dexterity": self.dexterity,
+            "constitution": self.constitution,
+            "intelligence": self.intelligence,
+            "wisdom": self.wisdom,
+            "charisma": self.charisma,
+        }
+
+        if len(stats.values()) == 10:
+            return "Aventurero Equilibrado", "equilibrado"
 
     @property
     def rango_aventurero(self):
-        """Calcula el título del personaje según su nivel."""
         return self._obtener_rango()[0]
-
+        
     @property
     def rango_slug(self):
-        """Devuelve un identificador corto del rango para usarlo en clases CSS."""
         return self._obtener_rango()[1]
+        
 
     @staticmethod
     def _calcular_modificador(valor):
