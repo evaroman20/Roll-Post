@@ -48,7 +48,7 @@ class Character(models.Model):
         "wisdom": ("Oráculo del Grupo", "sabiduria"),
         "charisma": ("Alma de Taberna", "carisma"),
     }
-        
+
     def _obtener_rango(self):
         stats = {
             "strength": self.strength,
@@ -68,11 +68,10 @@ class Character(models.Model):
     @property
     def rango_stats(self):
         return self._obtener_rango()[0]
-        
+
     @property
     def rango_plantilla(self):
         return self._obtener_rango()[1]
-        
 
     @staticmethod
     def _calcular_modificador(valor):

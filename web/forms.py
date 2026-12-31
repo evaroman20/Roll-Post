@@ -25,7 +25,7 @@ class CharacterForm(forms.ModelForm):
     class Meta:
         model = Character
         fields = ["name", "race", "character_class", "level", "backstory", "strength",
-        "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
+                  "dexterity", "constitution", "wisdom", "charisma", "intelligence", "is_public"]
         labels = {
             "name": "Nombre del personaje",
             "race": "Raza",
@@ -93,7 +93,6 @@ class MessageForm(forms.ModelForm):
         fields = ["content"]
         widgets = {"content": forms.Textarea(
             attrs={"rows": 4, "placeholder": "Escribe en voz baja…"})}
-
 
 
 # CUSTOM LOGIN FORM

@@ -18,10 +18,13 @@ else:
     logging.basicConfig(filename="rollpost.log", level=logging.INFO,
                         format="%(asctime)s - %(levelname)s - %(message)s", encoding="utf-8")
 
+
 class FormatoImagenMalo(Exception):
     pass
 
+
 FORMATOS_PERMITIDOS = ("image/jpeg", "image/png", "image/webp")
+
 
 def imagen_a_base64(archivo):
     if not archivo:
@@ -291,7 +294,9 @@ def vista_editar_characters(request, id_character):
             return redirect("detalle_character", id_character=character_viejo.id)
     else:
         form = CharacterForm(instance=character_viejo)
-    return render(request, "character/formulario.html", {"form": form, "character": character_viejo})
+    return render(request, "character/formulario.html", {
+        "form": form, "character": character_viejo
+    })
 
 
 @login_required
@@ -310,8 +315,11 @@ def borrar_characters(request, id_character):
 
 @login_required
 def vista_susurros(request):
-    contactos = User.objects.filter(Q(seguidores__follower=request.user) | Q(mensajes_enviados__receiver=request.user) 
-    | Q(mensajes_recibidos__sender=request.user)).exclude(id=request.user.id).distinct().order_by("username")
+    contactos = User.objects.filter(Q(seguidores__follower=request.user) 
+    | Q(mensajes_enviados__receiver=request.user)
+    | Q(mensajes_recibidos__sender=request.user)).exclude(
+        id=request.user.id).distinct().order_by("username"
+    )
     username_activo = request.GET.get("con")
     chat_activo = contactos.filter(username=username_activo).first()
 
@@ -321,7 +329,7 @@ def vista_susurros(request):
     if request.method == "POST" and chat_activo:
         form = MessageForm(request.POST)
         if form.is_valid():
-            mensaje = form.save(commit = False)
+            mensaje = form.save(commit=False)
             mensaje.sender = request.user
             mensaje.receiver = chat_activo
             mensaje.save()
@@ -332,8 +340,10 @@ def vista_susurros(request):
 
     mensajes = []
     if chat_activo:
-        mensajes = Message.objects.filter(Q(sender=request.user) & Q(receiver=chat_activo) 
-        | Q(sender=chat_activo) & Q(receiver=request.user)).order_by("created_at")
+        mensajes = Message.objects.filter(Q(sender=request.user) 
+        & Q(receiver=chat_activo)
+        | Q(sender=chat_activo) 
+        & Q(receiver=request.user)).order_by("created_at")
 
     return render(request, "message/susurros.html", {
         "contactos": contactos,
