@@ -99,7 +99,8 @@ class Character(models.Model):
         return resultado
 
     def __str__(self):
-        return f"{self.name}, {self.race} {self.character_class} de Nv.{self.level} ({self.rango_stats})."
+        return f"{self.name}, {self.race} {self.character_class} de Nv.{
+            self.level} ({self.rango_stats})."
 
 
 class Post(models.Model):

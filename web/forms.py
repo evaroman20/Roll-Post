@@ -42,7 +42,9 @@ class CharacterForm(forms.ModelForm):
         }
         widgets = {
             "level": forms.NumberInput(attrs={"min": 1, "max": 20}),
-            "backstory": forms.Textarea(attrs={"rows": 5, "placeholder": "¿De dónde viene? ¿Qué busca? ¿Objetivo? Cuenta tu historia aquí."}),
+            "backstory": forms.Textarea(attrs={
+                "rows": 5, "placeholder":
+                "¿De dónde viene? ¿Qué busca? ¿Objetivo? Cuenta tu historia aquí."}),
         }
 
     def __init__(self, *args, **kwargs):

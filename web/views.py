@@ -5,7 +5,9 @@ from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Profile, Character, Post, Like, Message, Follow
-from .forms import ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
+from .forms import (
+    ProfileForm, CharacterForm, PostForm, CommentForm, MessageForm, CustomRegistroForm
+)
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 import base64
@@ -315,11 +317,11 @@ def borrar_characters(request, id_character):
 
 @login_required
 def vista_susurros(request):
-    contactos = User.objects.filter(Q(seguidores__follower=request.user) 
-    | Q(mensajes_enviados__receiver=request.user)
-    | Q(mensajes_recibidos__sender=request.user)).exclude(
+    contactos = User.objects.filter(Q(seguidores__follower=request.user)
+                                    | Q(mensajes_enviados__receiver=request.user)
+                                    | Q(mensajes_recibidos__sender=request.user)).exclude(
         id=request.user.id).distinct().order_by("username"
-    )
+                                                )
     username_activo = request.GET.get("con")
     chat_activo = contactos.filter(username=username_activo).first()
 
@@ -340,10 +342,10 @@ def vista_susurros(request):
 
     mensajes = []
     if chat_activo:
-        mensajes = Message.objects.filter(Q(sender=request.user) 
-        & Q(receiver=chat_activo)
-        | Q(sender=chat_activo) 
-        & Q(receiver=request.user)).order_by("created_at")
+        mensajes = Message.objects.filter(Q(sender=request.user)
+                                          & Q(receiver=chat_activo)
+                                          | Q(sender=chat_activo)
+                                          & Q(receiver=request.user)).order_by("created_at")
 
     return render(request, "message/susurros.html", {
         "contactos": contactos,
