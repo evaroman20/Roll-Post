@@ -232,7 +232,7 @@ def vista_editar_profile(request):
 
 
 def vista_gremio(request):
-    characters = Character.objects.filter(is_public=True).order_by("-level")
+    characters = Character.objects.filter(is_public=True).order_by("-created_at")
     return render(request, "character/gremio.html", {"characters": characters})
 
 
