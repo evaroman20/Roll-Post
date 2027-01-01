@@ -1,18 +1,19 @@
+"""Modelos de datos de la aplicación web."""
 from django.db import models
 from django.contrib.auth.models import User
 import uuid
 from django.core.validators import RegexValidator, MinValueValidator, MaxValueValidator
 
-
 class Profile(models.Model):
+    """Perfil de usuario, con biografía y foto de perfil."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     bio = models.TextField(blank=True, default="")
     photo = models.TextField(blank=True, default="")
     user = models.OneToOneField(User, on_delete=models.CASCADE)
 
     def __str__(self):
+        """Devuelve el nombre descriptivo del perfil."""
         return f"Hoja de {self.user.username}."
-
 
 validador_nombre = RegexValidator(
     regex=r"^[a-zA-ZÀ-ÿ0-9 '-]+$",
@@ -21,8 +22,8 @@ validador_nombre = RegexValidator(
 
 validadores_rango = [MinValueValidator(1), MaxValueValidator(20)]
 
-
 class Character(models.Model):
+    """Personaje de rol asociado a un usuario, con atributos y estadísticas."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=100, validators=[validador_nombre])
@@ -50,6 +51,7 @@ class Character(models.Model):
     }
 
     def _obtener_rango(self):
+        """Calcula el rango del personaje basado en sus estadísticas."""
         stats = {
             "strength": self.strength,
             "dexterity": self.dexterity,
@@ -67,19 +69,23 @@ class Character(models.Model):
 
     @property
     def rango_stats(self):
+        """Devuelve el título del personaje basado en sus estadísticas."""
         return self._obtener_rango()[0]
 
     @property
     def rango_plantilla(self):
+        """Devuelve la plantilla del personaje basada en sus estadísticas."""
         return self._obtener_rango()[1]
 
     @staticmethod
     def _calcular_modificador(valor):
+        """Calcula el modificador de una estadística basada en su valor."""
         mod = (valor - 10) // 2
         return f"+{mod}" if mod > 0 else str(mod)
 
     @property
     def atributos(self):
+        """Lista de atributos del personaje con sus valores y modificadores."""
         datos = [
             ("FUE", self.strength),
             ("DES", self.dexterity),
@@ -99,11 +105,13 @@ class Character(models.Model):
         return resultado
 
     def __str__(self):
+        """Devuelve el nombre, raza, clase y nivel del personaje junto con su rango de estadísticas."""
         return f"{self.name}, {self.race} {self.character_class} de Nv.{
             self.level} ({self.rango_stats})."
 
 
 class Post(models.Model):
+    """Publicación del usuario, que puede contener texto, imágenes y estar asociada a un personaje."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     content = models.TextField(blank=True, default="")
     image = models.TextField(blank=True, null=True)
@@ -113,26 +121,32 @@ class Post(models.Model):
         Character, on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
+        """Devuelve el autor y la fecha de creación de la publicación."""
         return f"Crónica de {self.user.username} ({self.created_at:%d/%m/%Y})."
 
     @property
     def total_likes(self):
+        """Devuelve el número total de 'me gusta' que ha recibido la publicación."""
         return self.like_set.count()
 
 
 class Like(models.Model):
+    """Modelo que representa un 'me gusta' en una publicación."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
 
     class Meta:
+        """Impide que un usuario pueda dar 'me gusta' a la misma publicación más de una vez."""
         unique_together = [["user", "post"]]
 
     def __str__(self):
+        """Devuelve el usuario que dio 'me gusta' y la publicación asociada."""
         return f"Inspiración de {self.user.username} en {self.post.id}."
 
 
 class Comment(models.Model):
+    """Modelo que representa un comentario en una publicación."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     content = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -140,10 +154,11 @@ class Comment(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
+        """Devuelve el usuario que hizo el comentario y la publicación asociada."""
         return f"Comentario de {self.user.username} en {self.post.id}."
 
-
 class Message(models.Model):
+    """Modelo que representa un mensaje privado entre usuarios."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     content = models.TextField(default="")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -153,10 +168,12 @@ class Message(models.Model):
         User, on_delete=models.CASCADE, related_name="mensajes_recibidos")
 
     def __str__(self):
+        """Devuelve el remitente y el destinatario del mensaje."""
         return f"Susurro de {self.sender.username} a {self.receiver.username}."
 
 
 class Follow(models.Model):
+    """Modelo que representa la relación de seguimiento entre usuarios."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     follower = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="siguiendo")
@@ -165,7 +182,9 @@ class Follow(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """Impide que un usuario pueda seguir a otro más de una vez."""
         unique_together = [["follower", "followed"]]
 
     def __str__(self):
+        """Devuelve el usuario que sigue y el usuario seguido."""
         return f"{self.follower.username} sigue a {self.followed.username}."
