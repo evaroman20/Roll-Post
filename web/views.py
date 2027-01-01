@@ -90,7 +90,7 @@ def busqueda(request):
     })
 
 @login_required
-def vista_crear_post(request, id_post):
+def vista_crear_post(request):
     """Permite a los usuarios crear nuevas publicaciones."""
     if request.method == "POST":
         form = PostForm(request.POST, request.FILES, user=request.user)
@@ -106,7 +106,7 @@ def vista_crear_post(request, id_post):
                     messages.error(request, str(e))
                     return volver()
             post.save()
-            logging.info(f"Post {id_post} creado por {request.user.username}")
+            logging.info(f"Post creado por {request.user.username}")
             return volver()
     else:
         form = PostForm(user=request.user)
